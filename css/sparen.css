@@ -1,0 +1,18 @@
+/* Alleen wat Sparen extra nodig heeft bovenop basis.css */
+#m-sparen .g-kol { display: block; }
+#m-sparen .g-kol i { position: absolute; left: 50%; width: min(24px, 64%); transform: translateX(-50%); }
+#m-sparen .g-kol .op { border-radius: 4px 4px 0 0; }
+#m-sparen .g-kol .neer { border-radius: 0 0 4px 4px; }
+#m-sparen .g-lijn.nul { border-color: #5B6472; }
+#m-sparen .heat { display: grid; grid-template-columns: 38px repeat(12, minmax(0, 1fr)); gap: 4px; font-size: 12px; font-variant-numeric: tabular-nums; }
+#m-sparen .heat span { display: grid; place-items: center; color: var(--mute); }
+#m-sparen .heat .cel { height: 38px; border-radius: 8px; color: var(--tekst); background: rgba(255,255,255,.03); }
+#m-sparen .mijl { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; }
+#m-sparen .mijl li { border-top: 2px solid #338ced; padding-top: 10px; }
+#m-sparen .mijl b { display: block; font: 600 20px 'Space Grotesk', sans-serif; }
+#m-sparen .mijl span { display: block; font-size: 12.5px; color: var(--mute); }
+#m-sparen .opb { display: grid; grid-template-columns: 84px minmax(0, 1fr) 100px; gap: 10px; align-items: center; font-size: 14px; }
+#m-sparen .opb i { position: relative; height: 24px; border-radius: 4px; background: rgba(255,255,255,.03); }
+#m-sparen .opb u { position: absolute; top: 0; bottom: 0; min-width: 3px; border-radius: 4px; }
+#m-sparen .opb b { text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 699px) { #m-sparen .heat { grid-template-columns: 30px repeat(12, minmax(0, 1fr)); gap: 2px; font-size: 9.5px; } #m-sparen .heat .cel { height: 30px; border-radius: 5px; } #m-sparen .g-as span { font-size: 10px; } }

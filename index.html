@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1116">
+<meta name="robots" content="noindex">
+<title>Mijn dashboard</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="css/basis.css">
+<link rel="stylesheet" href="css/verbruik.css">
+<link rel="stylesheet" href="css/sparen.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<nav aria-label="Hoofdmenu" hidden>
+  <span class="naam">Mijn dashboard</span>
+  <div data-deel=""><a href="#/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overzicht</a><div class="sub-menu"></div></div>
+  <div data-deel="verbruik"><a href="#/verbruik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Verbruik</a><div class="sub-menu"></div></div>
+  <div data-deel="loon"><a href="#/loon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 6a7 7 0 1 0 0 12"/><path d="M4 10h9M4 14h9"/></svg>Loon</a><div class="sub-menu"></div></div>
+  <div data-deel="sparen"><a href="#/sparen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-9M15 6h6v6"/></svg>Sparen</a><div class="sub-menu"></div></div>
+</nav>
+<main>
+  <div id="subnav" role="navigation" aria-label="Submenu" hidden></div>
+  <section id="login"></section>
+  <div id="m-overzicht" class="module m-basis" hidden></div>
+  <div id="m-verbruik" class="module m-verbruik" hidden></div>
+  <div id="m-loon" class="module m-basis" hidden></div>
+  <div id="m-sparen" class="module m-basis" hidden></div>
+</main>
+<div id="tip" class="tip" role="status" hidden></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
