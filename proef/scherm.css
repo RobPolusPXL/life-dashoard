@@ -53,4 +53,10 @@
   .vol.thuis .tegel { justify-content: center; gap: 8px; }
   .vol.thuis .tw { font-size: 30px; }
   .vol.thuis .week-rij { flex: 1; } .vol.thuis .week-kol { justify-content: center; }
+
+  /* Stroom (sjabloon), kaart "tegen vorige jaren": dunnere cirkel en kleinere letters */
+  .vol:has([data-id="sluip"]) [data-id="jaren"] :is(.ring-bg, .ring-fg) { stroke-width: 5; }
+  .vol:has([data-id="sluip"]) [data-id="jaren"] .ring-tekst b { font-size: 15px; }
+  .vol:has([data-id="sluip"]) [data-id="jaren"] .ring-tekst span { font-size: 8px; }
+  .vol:has([data-id="sluip"]) [data-id="jaren"] .ring-sub { font-size: 10px; min-height: 34.8px; }
 }
