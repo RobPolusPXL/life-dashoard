@@ -3,7 +3,7 @@
   main { max-width: none; margin: 0; padding: 40px 48px 64px 292px; box-sizing: border-box; }
   nav { width: 244px; }
   .module .raster { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .module .raster > * { grid-column: span var(--b); order: var(--o); }
+  main .module .raster > [style] { grid-column: span var(--b); order: var(--o); }
   .aandacht .conclusies { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
   /* Verbruik: twee rijen kaarten naast elkaar */
