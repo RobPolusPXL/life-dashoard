@@ -9,11 +9,11 @@ const OMHULSEL = '.indeling, .indeling .rij, .indeling .stapel';
 const JAAR = [1.5, 'Dit jaar en vroeger', '+maand', ['+jaren', '+jaar']];
 const DAG = [1.15, 'Doorheen de dag', '+uur', '+dagprofiel'];
 const INDELING = {
-  '#/verbruik': [[1.15, 'Laatste dagen', '+.tegels', '+week'], [0.8, 'Dit jaar', '+ringen'], [1.15, 'Kosten', '+kosten12', '+prognose', '+contractstatus']],
+  '#/verbruik': [[1.15, 'Laatste dagen', '.tegels', 'week'], [0.8, 'Dit jaar', 'ringen'], [1.15, 'Kosten', ['kosten12', 'prognose'], 'contractstatus']],
   '#/verbruik/stroom': [JAAR, DAG, [1, 'Pieken en vaste verbruikers', '+piek', 'drukste', 'sluip', 'dagnacht']],
   '#/verbruik/gas': [JAAR, DAG, [0.95, 'Buiten', '+temp']],
-  '#/verbruik/water': [[1, ...JAAR.slice(1)], [1.25, ...DAG.slice(1)], [1, 'Lek, personen en kosten', 'lek', 'persoon', '+wkost']],
-  '#/verbruik/kosten': [[1.5, 'Gekozen periode', '+kmaand', 'split'], [1, 'Over de jaren', '+kjaar'], [1, 'Afrekening en contract', 'prognose', 'vastvar', '.los']],
+  '#/verbruik/water': [[1, 'Dit jaar, kosten en lek', '+maand', ['+jaren', '+jaar'], 'wkost', ['lek', 'persoon']], [1.2, ...DAG.slice(1)]],
+  '#/verbruik/kosten': [[1.2, 'Gekozen periode', '+kmaand', 'split'], [1, 'Afrekening, contract en vorige jaren', ['prognose', 'vastvar'], '+kjaar', '.los']],
 };
 const MELDING = ['lekalarm', 'herinnering', 'contractstatus']; // vragen ze aandacht, dan bovenaan
 
@@ -72,8 +72,8 @@ function pasTe(vol, z, hoog) {
 function vul(vol) {
   if (!vol.isConnected || !vol.clientWidth) return;
   const hoog = innerHeight - (vol.parentElement.getBoundingClientRect().top + scrollY) - vol.previousElementSibling.getBoundingClientRect().height - 18 - 24;
-  const los = vol.classList.contains('losse');
-  let z = vol.classList.contains('thuis') ? 1.9 : 1.4;
+  const los = vol.classList.contains('thuis'); // weinig gegevens: kaarten houden hun eigen hoogte
+  let z = 1; // letters nooit groter dan in de gewone app
   const min = 0.85;
   while (z > min && !pasTe(vol, z, hoog)) z = Math.round((z - 0.05) * 100) / 100;
   if (!pasTe(vol, z, hoog) || los) { vol.style.height = ''; vol.style.minHeight = los ? '' : `${hoog / z}px`; } // dan liever scrollen dan onleesbaar klein
