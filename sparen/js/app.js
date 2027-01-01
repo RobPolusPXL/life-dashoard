@@ -106,21 +106,21 @@ function spaarweg() {
   const w = (naam, links, breed, kleur, tekst) => `<div class="opb"><span>${naam}</span><i><u style="left:${links / gestort * 100}%;width:${breed / gestort * 100}%;background:${kleur}"></u></i><b>${tekst}</b></div>`;
 
   const stip = (k) => `<i style="background:${k}"></i>`;
-  const kpi = (naam, k, waarde, uitleg) => `<div class="kaart kpi"><div class="tl">${stip(k)}${naam}</div><div class="tw">${waarde}</div><div class="td">${uitleg}</div></div>`;
+  const kpi = (naam, k, waarde, uitleg, n) => `<div class="kaart kpi kpi${n}"><div class="tl">${stip(k)}${naam}</div><div class="tw">${waarde}</div><div class="td">${uitleg}</div></div>`;
   const vorig = J.at(-2);
   const jaarGrens = `${+y.j + 1}-01-01`, lopend = y === J.at(-1);
 
   return `<header class="kop"><h1>Onze spaarweg</h1>
       <p class="sub">${leeg ? `In ${maandVol(leeg.datum)} was de spaarrekening leeg. ` : ''}${elkeMaand ? `Sinds ${maandVol(start)} gaat er elke maand ${eur(vast[0].bedrag, 0)} naartoe.` : ''}</p></header>
     <div class="held">
-      <section class="kaart"><div class="tl">${stip(K.saldo)}Saldo op ${lang(l.datum)}</div><div class="saldo">${eur(l.saldo)}</div>
+      <section class="kaart saldo-vak"><div class="tl">${stip(K.saldo)}Saldo op ${lang(l.datum)}</div><div class="saldo">${eur(l.saldo)}</div>
         ${vorig ? `<div class="groei"><b>${plus(l.saldo - vorig.eind)}</b> sinds eind ${vorig.j}</div>` : ''}
         ${legende([{ naam: 'Saldo', kleur: K.saldo }, { naam: 'Opname', kleur: K.uit }])}
         ${trap(lijst, { van: `${alle[0]}-01`, tot: `${+J.at(-1).j + 1}-01-01`, hoogte: 230, label: `Saldo van ${lang(lijst[0].datum)} tot ${lang(l.datum)}, nu ${eur(l.saldo)}`, as: jaren.filter((j) => `${j}-01` >= alle[0]).map((j) => [`${j}-01-01`, `jan ${j}`]) })}</section>
       <div class="held-zij">
-        ${kpi('Gespaard', K.in, eur(gestort), `${nu.filter(isIn).length} stortingen ${sinds}`)}
-        ${kpi('Opgenomen', K.uit, eur(uit), `${nu.filter(isUit).length} opnames ${sinds}`)}
-        ${kpi('Rente ontvangen', K.rente, eur(rente), `netto ${sinds}`)}
+        ${kpi('Gespaard', K.in, eur(gestort), `${nu.filter(isIn).length} stortingen ${sinds}`, 1)}
+        ${kpi('Opgenomen', K.uit, eur(uit), `${nu.filter(isUit).length} opnames ${sinds}`, 2)}
+        ${kpi('Rente ontvangen', K.rente, eur(rente), `netto ${sinds}`, 3)}
       </div>
     </div>
     <div class="jaarblok"><h2 class="tussen">Per jaar</h2>

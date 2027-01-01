@@ -43,5 +43,5 @@ export function toon() {
     ${s.verloop ? kaart('Spaarsaldo', s.verloop, { breed: true, href: '#/sparen', extra: 'alleen-breed' }) : ''}
     ${lm.length ? kaart('Uitbetaald loon per maand', kolommen(lm.map((m) => MND[+m.slice(5) - 1]), [{ naam: 'Uitbetaald', kleur: KLEUR.netto, waarden: lm.map((m) => l.perMaand[m]) }],
       { fmt: eur, asFmt: eur0, legendeTonen: false, tipKop: lm.map(maand) }), { extra: 'alleen-breed' }) : ''}
-    ${v.ringen ? `<div class="m-verbruik alleen-breed">${v.ringen}</div>` : ''}${v.week ? `<div class="m-verbruik alleen-breed">${v.week}</div>` : ''}`;
+    ${v.ringen ? `<div class="m-verbruik alleen-breed ringen-vak">${v.ringen}</div>` : ''}${v.week ? `<div class="m-verbruik alleen-breed week-vak">${v.week}</div>` : ''}`;
 }

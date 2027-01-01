@@ -1,63 +1,115 @@
-// Brede schermen (vanaf 1800 px, bv. 34 inch): kaarten houden hun gewone grootte en komen met meer naast elkaar,
-// zodat je zo weinig mogelijk moet scrollen. De kaarten worden van boven naar onder in kolommen gepast.
-const BREED = matchMedia('(min-width: 1800px)');
-const MIN = 515, RUIMTE = 20;
-// Bovenaan het scherm, naast elkaar: titel en keuzeknoppen.
-const KOP = '.kop, .jaren, .chips, .kop-getal';
-// Omhulsels die op gewone schermen rijen maken; hier tellen alleen de kaarten erin.
-const OMHULSEL = '.raster, .indeling, .indeling .rij, .indeling .stapel';
+// Ultrabrede schermen (34 inch): elk scherm heeft een eigen indeling die het venster precies vult, zonder scrollen.
+// De kolommen lopen tot onderaan, grafieken en tabellen krijgen de ruimte die over is, en alles wordt zo groot
+// getekend als past. Kleinere schermen gebruiken gewoon de normale indeling.
+const BREED = matchMedia('(min-width: 2200px) and (min-aspect-ratio: 19/10)');
+const KOP = '.kop, .jaren, .chips, .kop-getal'; // bovenaan, naast elkaar
+const OMHULSEL = '.raster, .indeling, .indeling .rij, .indeling .stapel, .held, .held-zij, .stapel';
 
-const waarnemer = new ResizeObserver((lijst) => { for (const r of new Set(lijst.map((e) => e.target.closest('.kolommen')))) if (r) plaats(r); });
+// Kolommen: [breedte, kaart, kaart, [kaart, kaart naast elkaar], …]. '+' = krijgt de vrije ruimte.
+// Een kaart wordt herkend aan data-id, een klasse of het begin van haar titel.
+const INDELING = {
+  '#/': [[1.5, '.tegels', '+Spaarsaldo'], [1.15, '.aandacht', '+Uitbetaald loon'], [1, 'Energie tegenover', '+Energiekosten'], [0.9, '+.ringen-vak', '.week-vak']],
+  '#/verbruik': [[1.3, '.tegels', '+stroommaand', '+gasmaand'], [1, 'lekalarm', 'contractstatus', 'herinnering', 'kosten12', '+kostenmaand'], [0.9, '+ringen', 'week', 'prognose']],
+  '#/verbruik/stroom': [[1.25, '+maand', '+piek'], [1.1, '+uur', '+dagprofiel'], [0.9, '+jaar', 'drukste'], [0.9, '+jaren', 'sluip', 'dagnacht']],
+  '#/verbruik/gas': [[1.25, '+maand', '+temp'], [1.1, '+uur', '+dagprofiel'], [0.9, '+jaren', '+jaar']],
+  '#/verbruik/water': [[1.2, '+maand', '+uur'], [1, '+dagprofiel', '+jaar', 'jaren'], [1, 'lek', 'persoon', '+wkost']],
+  '#/verbruik/kosten': [[1.3, '+kmaand'], [1, '+kjaar', 'split'], [1, 'prognose', 'vastvar', '.los']],
+  '#/loon': [[1.5, '.tegels', '+Uitbetaald'], [1, '4/5 tegenover', 'Waar gaat', 'Vergoedingen'], [1.35, '+Maaltijd'], [1.25, '+Per maand']],
+  '#/loon/jaren': [[1.5, '.tegels', '+Uitbetaald', '+Netto loon'], [1.2, '+Van bruto', '+Overzicht'], [1, '+Gewerkte dagen', '+Maaltijd'], [1, '+Fietsvergoeding', '+Index']],
+  '#/loon/werk': [[1.5, '.tegels', '+Kalender', ['+Dagen per', '+Uren per']], [1.25, '+Per maand', '+Afwezigheden per jaar'], [0.9, 'Verlof', '+Afwezigheden in', '+Gewerkt per']],
+  '#/loon/werk/': [[1.8, '+Dag per dag'], [1, '.tegels', 'Totalen', 'Afwezigheid', '.acties']],
+  '#/loon/fiche/': [[1.2, '+Van bruto'], [1, '.tegels', 'Totalen', 'Herberekeningen', 'Prestaties', 'Loongegevens', '.acties']],
+  '#/sparen': [[1.5, '+.saldo-vak', ['.kpi1', '.kpi2', '.kpi3'], 'Elke maand'], [1.5, '.jaarblok', '+Jaaroverzicht'], [1, 'Hoe het saldo', '+Jaren vergeleken', 'Mijlpalen']],
+};
+const LOSSE = { max: 1.25, kolommen: 3 }; // schermen zonder eigen indeling (Gegevens)
 
-function kaartenVan(el) {
-  return [...el.children].flatMap((k) => (k.matches(OMHULSEL) ? kaartenVan(k) : [k]));
+function indelingVoor(hash) {
+  const h = hash.replace(/^#\/?$/, '#/') || '#/';
+  if (INDELING[h]) return INDELING[h];
+  if (h.startsWith('#/loon/jaar/')) return INDELING['#/loon'];
+  return INDELING[Object.keys(INDELING).find((k) => k.length > 2 && k.endsWith('/') && h.startsWith(k))];
 }
-const dubbel = (k) => k.matches('.breed, .tegels, .held, .jaarblok, .jaaroverzicht, [data-id="vastvar"]');
+const kaartenVan = (el) => [...el.children].flatMap((k) => (k.matches(OMHULSEL) ? kaartenVan(k) : [k]));
+const titel = (k) => k.querySelector('h2')?.textContent.trim() ?? '';
+const is = (k, s) => (s[0] === '.' ? k.matches(s) || (k.children.length && !k.matches('.kaart') && !!k.querySelector(`:scope > ${s}`)) : k.dataset.id === s || (!k.dataset.id && titel(k).startsWith(s)));
 
-function pas(items, n) {
-  const hoogte = Array(n).fill(0), plek = new Map();
-  for (const it of items) {
-    let best = 0, top = Infinity;
-    for (let c = 0; c + it.b <= n; c++) { const t = Math.max(...hoogte.slice(c, c + it.b)); if (t < top - 1) { top = t; best = c; } }
-    plek.set(it, { c: best, top });
-    for (let c = best; c < best + it.b; c++) hoogte[c] = top + it.h + RUIMTE;
-  }
-  return { plek, hoog: Math.max(...hoogte) - RUIMTE };
-}
-
-function plaats(rooster) {
-  const breedte = rooster.clientWidth;
-  if (!breedte) return;
-  const n = Math.max(1, Math.floor((breedte + RUIMTE) / (MIN + RUIMTE)));
-  const kol = (breedte - RUIMTE * (n - 1)) / n;
-  const items = [...rooster.children].map((k) => ({ k, b: Math.min(n, dubbel(k) ? 2 : 1) }));
-  for (const it of items) it.k.style.width = `${kol * it.b + RUIMTE * (it.b - 1)}px`;
-  for (const it of items) it.h = it.k.offsetHeight;
-  // Eerst de gewone volgorde; past die niet op het scherm, dan de schikking die het minst hoog is.
-  let keuze = pas(items, n);
-  const vrij = innerHeight - rooster.getBoundingClientRect().top - scrollY - 40;
-  if (keuze.hoog > vrij) {
-    const vast = items.slice(0, 2), rest = items.slice(2); // het belangrijkste blijft bovenaan
-    for (const volgorde of [[...rest].sort((a, b) => b.h - a.h), [...rest].sort((a, b) => b.b - a.b || b.h - a.h), [...rest].sort((a, b) => b.h * b.b - a.h * a.b)]) {
-      const p = pas([...vast, ...volgorde], n);
-      if (p.hoog < keuze.hoog - 40) keuze = p;
+function bouw(kolommen, kaarten) {
+  const over = new Set(kaarten);
+  const neem = (s) => {
+    const groei = s[0] === '+', sleutel = groei ? s.slice(1) : s;
+    const k = [...over].find((x) => is(x, sleutel));
+    if (!k) return null;
+    over.delete(k); k.classList.toggle('vult', groei && !(k.dataset.id === 'temp' && !k.querySelector('svg')));
+    return k;
+  };
+  const uit = [];
+  for (const [w, ...vakken] of kolommen) {
+    const kol = document.createElement('div');
+    kol.className = 'kol'; kol.style.flexGrow = w;
+    for (const v of vakken) {
+      if (!Array.isArray(v)) { const k = neem(v); if (k) kol.append(k); continue; }
+      const ks = v.map(neem).filter(Boolean);
+      if (!ks.length) continue;
+      const rij = document.createElement('div');
+      rij.className = `naast${ks.some((k) => k.classList.contains('vult')) ? ' vult' : ''}`;
+      rij.append(...ks); kol.append(rij);
     }
+    if (kol.children.length) uit.push(kol);
   }
-  for (const [it, p] of keuze.plek) { it.k.style.left = `${p.c * (kol + RUIMTE)}px`; it.k.style.top = `${p.top}px`; }
-  rooster.style.height = `${keuze.hoog}px`;
+  for (const k of over) uit.reduce((a, b) => (b.children.length < a.children.length ? b : a)).append(k); // niets verliezen
+  for (const kol of uit) if (!kol.querySelector(':scope > .vult')) kol.lastElementChild.classList.add('rek');
+  return uit;
+}
+
+// SVG-grafieken van Verbruik vullen hun vak; tekst en punten houden hun vorm.
+function rekSvg(svg, z) {
+  const { width, height } = svg.getBoundingClientRect(), [, , W, H] = svg.getAttribute('viewBox').split(' ').map(Number);
+  if (!width || !height) return;
+  const sx = z / (width / W), sy = z / (height / H);
+  svg.setAttribute('preserveAspectRatio', 'none');
+  for (const t of svg.querySelectorAll('text, circle')) {
+    const x = t.getAttribute('x') ?? t.getAttribute('cx'), y = t.getAttribute('y') ?? t.getAttribute('cy');
+    t.setAttribute('transform', `translate(${x} ${y}) scale(${sx} ${sy}) translate(${-x} ${-y})`);
+  }
+}
+
+function pasTe(vol, z, hoog) {
+  vol.style.zoom = z; vol.style.height = `${hoog / z}px`;
+  for (const k of vol.querySelectorAll('.kol')) if (k.scrollHeight > k.clientHeight + 1) return false;
+  for (const k of vol.querySelectorAll('.kaart, .tegel, .scroll, .heat')) if (k.scrollWidth > k.clientWidth + 1) return false;
+  return true;
+}
+function vul(vol) {
+  if (!vol.isConnected || !vol.clientWidth) return;
+  const hoog = innerHeight - (vol.parentElement.getBoundingClientRect().top + scrollY) - vol.previousElementSibling.getBoundingClientRect().height - 18 - 24;
+  const los = vol.classList.contains('losse');
+  let z = los ? LOSSE.max : 1.7;
+  const min = 0.85;
+  while (z > min && !pasTe(vol, z, hoog)) z = Math.round((z - 0.05) * 100) / 100;
+  if (!pasTe(vol, z, hoog) || los) { vol.style.height = ''; vol.style.minHeight = los ? '' : `${hoog / z}px`; } // dan liever scrollen dan onleesbaar klein
+  vol.dataset.zoom = z;
+  for (const s of vol.querySelectorAll('svg.grafiek')) rekSvg(s, z);
 }
 
 function schik(el) {
-  if (!BREED.matches || el.hidden || el.querySelector(':scope > .kolommen') || !el.querySelector('.kaart, .tegels')) return;
-  const alles = kaartenVan(el);
-  const boven = document.createElement('div'), rooster = document.createElement('div');
-  boven.className = 'bovenrij'; rooster.className = 'kolommen';
-  boven.append(...alles.filter((k) => k.matches(KOP)));
-  rooster.append(...alles.filter((k) => !k.matches(KOP) && !k.matches('.tussen') && getComputedStyle(k).display !== 'none'));
-  el.replaceChildren(boven, rooster);
-  plaats(rooster);
-  waarnemer.disconnect();
-  for (const k of rooster.children) waarnemer.observe(k);
+  if (!BREED.matches || el.hidden || el.querySelector(':scope > .vol') || !el.querySelector('.kaart, .tegels')) return;
+  const alles = kaartenVan(el).filter((k) => getComputedStyle(k).display !== 'none' && !k.matches('.tussen'));
+  const kop = alles.filter((k) => k.matches(KOP)), kaarten = alles.filter((k) => !k.matches(KOP));
+  if (!kaarten.length || el.querySelector('.leeg')) return;
+  const boven = document.createElement('div'), vol = document.createElement('div');
+  boven.className = 'bovenrij'; boven.append(...kop);
+  const plan = indelingVoor(location.hash);
+  vol.className = `vol${plan ? '' : ' losse'}`;
+  if (plan) vol.append(...bouw(plan, kaarten));
+  else {
+    const n = Math.min(LOSSE.kolommen, kaarten.length);
+    const ks = Array.from({ length: n }, () => Object.assign(document.createElement('div'), { className: 'kol' }));
+    kaarten.forEach((k, i) => ks[i % n].append(k)); ks.forEach((k) => { k.style.flexGrow = 1; }); vol.append(...ks);
+  }
+  el.replaceChildren(boven, vol);
+  vul(vol);
+  // Een opengeklapte lijst mag het scherm langer maken.
+  vol.addEventListener('toggle', () => { vol.style.minHeight = vol.style.height || vol.style.minHeight; vol.style.height = ''; }, true);
 }
 
 // Elk onderdeel tekent zijn scherm zelf; zodra dat gebeurt, worden de kaarten hier geschikt (vóór ze zichtbaar zijn).
@@ -66,6 +118,8 @@ export function schikIn(onderdelen) {
     new MutationObserver(() => schik(el)).observe(el, { childList: true, attributes: true, attributeFilter: ['hidden'] });
     schik(el);
   }
-  addEventListener('resize', () => document.querySelectorAll('.kolommen').forEach(plaats));
+  const opnieuw = () => document.querySelectorAll('.module:not([hidden]) > .vol').forEach(vul);
+  addEventListener('resize', opnieuw);
+  document.fonts?.ready.then(opnieuw);
   BREED.addEventListener('change', () => dispatchEvent(new HashChangeEvent('hashchange'))); // opnieuw tekenen
 }

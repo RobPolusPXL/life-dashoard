@@ -147,7 +147,21 @@ function overzicht() {
     <div class="groot">${eur(k.stroom + k.gas)}</div>${splitBalk(k.split)}
   </a>` : ''}
 
-  ${p ? prognoseKaart(p, true) : ''}`;
+  ${p ? prognoseKaart(p, true) : ''}
+  ${maandKaart('stroom', s)}${maandKaart('gas', g)}${kostenMaandKaart(l12)}`;
+}
+
+// Extra kaarten die alleen op ultrabrede schermen verschijnen (css/breed.css).
+function maandKaart(soort, y) {
+  if (!y) return '';
+  const e = ENERGIE[soort], reeksen = jaarReeksen(A.perMaand(state.data.dagen, e.waarde).som, A.jaren(state.data.dagen, e.waarde).slice(-3), e.kleur);
+  return `<a class="kaart alleen-breed" data-id="${soort}maand" href="#/verbruik/${soort}"><div class="kaart-kop"><h2>${e.naam} per maand</h2>${legende(reeksen)}</div>
+    ${gegroepeerd(reeksen, MAAND_VOL, (v) => `${e.fmt(v)} ${e.eenheid}`, `${e.naam}verbruik per maand per jaar`)}</a>`;
+}
+function kostenMaandKaart(l12) {
+  if (!l12.length) return '';
+  return `<a class="kaart alleen-breed" data-id="kostenmaand" href="#/verbruik/kosten"><div class="kaart-kop"><h2>Kosten per maand</h2></div>
+    ${gestapeld(l12.map((m) => ({ label: maandVol(m.maand), kort: MND[+m.maand.slice(5) - 1][0], delen: [{ naam: 'stroom', waarde: m.stroom.totaal, kleur: KLEUR.stroom }, { naam: 'gas', waarde: m.gas.totaal, kleur: KLEUR.gas }] })), eur, 'Kosten per maand, stroom en gas gestapeld')}</a>`;
 }
 
 // Lopende contracten en wanneer ze aflopen. Waarschuwt 60 dagen op voorhand als er nog geen opvolger is,

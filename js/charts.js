@@ -78,7 +78,7 @@ export function lijn(punten, { fmt = String, asFmt = fmt, hoogte = 170, kleur = 
   let t, min = 0;
   if (nul) t = ticks(hoog);
   else {
-    const r = ticks(Math.max(hoog - laag, 1));
+    const r = ticks(hoog - laag || 1);
     const stap = r[1] - r[0];
     min = Math.floor(laag / stap) * stap;
     t = []; for (let v = min; v < hoog + stap; v += stap) t.push(Math.round(v * 1000) / 1000);
