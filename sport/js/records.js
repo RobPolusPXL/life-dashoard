@@ -6,16 +6,17 @@ const MND = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'au
 const teVoet = (g) => g === 'loop' || g === 'wandel';
 const MIN_KM = { fiets: 20, binnen: 15, loop: 5, wandel: 3, zwem: 0.4 }, MAX_GEM = { fiets: 55, binnen: 60, loop: 22, wandel: 9 }, MAX_TOP = { fiets: 110, binnen: 120, loop: 35, wandel: 15 };
 const tempo = (v) => `${klok(3600 / v)}/km`;
-// Boven de grenzen is het een meetfout: die tellen nooit mee.
+// Boven de grenzen is het een meetfout: die tellen nooit mee. r = wat de taak uit de meetpunten berekende (records.mjs):
+// een topsnelheid of hartslag die maar één tel voorkomt, of een gemiddeld vermogen boven je beste 20 minuten van die rit, klopt niet.
 const MAAT = {
   km: { kleur: '#338ced', naam: 'Langste afstand', van: (a) => a.km, fmt: (v) => `${nf(v, 1)} km` },
   t: { kleur: '#f2d14c', naam: 'Langste duur', van: (a) => a.t, fmt: duur },
   h: { kleur: '#84cc16', naam: 'Meeste hoogtemeters', van: (a) => a.h, fmt: (v) => `${nf(v)} m` },
   v: { kleur: '#22d3ee', naam: 'Snelste gemiddelde', van: (a, g) => (a.km >= (MIN_KM[g] ?? 0) && a.v <= (MAX_GEM[g] ?? 99) ? a.v : null), fmt: (v, g) => (teVoet(g) ? tempo(v) : `${nf(v, 1)} km/u`), noot: (g) => (MIN_KM[g] ? `vanaf ${nf(MIN_KM[g], MIN_KM[g] % 1 ? 1 : 0)} km` : '') },
-  vm: { kleur: '#FF8A4C', naam: 'Hoogste topsnelheid', van: (a, g) => (a.vm <= (MAX_TOP[g] ?? 150) ? a.vm : null), fmt: (v) => `${nf(v, 1)} km/u` },
+  vm: { kleur: '#FF8A4C', naam: 'Hoogste topsnelheid', van: (a, g, r) => (g !== 'binnen' && a.vm <= (MAX_TOP[g] ?? 150) && !(r?.v && a.vm > r.v * 1.3) ? a.vm : null), fmt: (v) => `${nf(v, 1)} km/u` },
   hr: { kleur: '#e5575a', naam: 'Hoogste gem. hartslag', van: (a) => (a.t >= 1200 ? a.hr : null), fmt: (v) => `${nf(v)} bpm`, noot: () => 'vanaf 20 minuten' },
-  hm: { kleur: '#ec4899', naam: 'Hoogste hartslag', van: (a) => (a.hm <= 215 ? a.hm : null), fmt: (v) => `${nf(v)} bpm` },
-  w: { kleur: '#a855f7', naam: 'Hoogste gem. vermogen', van: (a) => (a.t >= 1200 ? a.w : null), fmt: (v) => `${nf(v)} watt`, noot: () => 'vanaf 20 minuten' },
+  hm: { kleur: '#ec4899', naam: 'Hoogste hartslag', van: (a, g, r) => (a.hm <= 205 && !(r?.h && a.hm > r.h + 8) ? a.hm : null), fmt: (v) => `${nf(v)} bpm` },
+  w: { kleur: '#a855f7', naam: 'Hoogste gem. vermogen', van: (a, g, r) => (a.t >= 1200 && (!r || a.w <= (r.w?.[1200] ?? 0) * 1.03) ? a.w : null), fmt: (v) => `${nf(v)} watt`, noot: () => 'vanaf 20 minuten' },
 };
 const DUUR = { 5: '5 seconden', 15: '15 seconden', 30: '30 seconden', 60: '1 minuut', 300: '5 minuten', 600: '10 minuten', 1200: '20 minuten', 3600: '1 uur' };
 const AFSTAND = { loop: [1, 5, 10, 21.0975], wandel: [1, 5, 10, 20], fiets: [5, 10, 20, 40, 100], binnen: [5, 10, 20, 40, 100] };
@@ -40,7 +41,7 @@ export function records(state) {
   const groepen = Object.keys(GROEP).filter((g) => goed.some((a) => groepVan(a) === g)), g = groepen.includes(R.groep) ? R.groep : groepen[0];
   const jaren = [...new Set(goed.map((a) => a.d.slice(0, 4)))].sort(), jaar = jaren.includes(R.jaar) ? R.jaar : '';
   const inJaar = goed.filter((a) => !jaar || a.d.startsWith(jaar)), l = inJaar.filter((a) => groepVan(a) === g);
-  const top = (k, n = 10) => { const M = maat(k, rec), weg = new Set(state.uit[k] ?? []); return l.map((a) => ({ a, v: M.van(a, g) })).filter((x) => x.v > 0 && !weg.has(x.a.id)).sort((x, y) => (M.laag ? x.v - y.v : y.v - x.v) || (x.a.d < y.a.d ? -1 : 1)).slice(0, n); };
+  const top = (k, n = 10) => { const M = maat(k, rec), weg = new Set(state.uit[k] ?? []); return l.map((a) => ({ a, v: M.van(a, g, rec[a.id]) })).filter((x) => x.v > 0 && !weg.has(x.a.id)).sort((x, y) => (M.laag ? x.v - y.v : y.v - x.v) || (x.a.d < y.a.d ? -1 : 1)).slice(0, n); };
   const soorten = Object.keys(MAAT).filter((k) => top(k, 1).length), pow = g === 'fiets' || g === 'binnen' ? Object.keys(DUUR).filter((d) => top(`P:${d}`, 1).length) : [], afst = (AFSTAND[g] ?? []).filter((d) => top(`S:${d}`, 1).length);
   const mogelijk = [...soorten, ...pow.map((d) => `P:${d}`), ...afst.map((d) => `S:${d}`)], k = mogelijk.includes(R.maat) ? R.maat : mogelijk[0];
   state.top = k;

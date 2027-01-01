@@ -6,7 +6,7 @@ import { kolommen, balken, lijn } from '../../js/charts.js';
 import { activiteit } from './activiteit.js';
 import { records } from './records.js';
 import { leesStrava, zoekNamen } from './strava.js';
-import { esc, nf, duur, GROEP, groepVan, datum } from './basis.js';
+import { esc, nf, duur, GROEP, groepVan, datum, herstel } from './basis.js';
 
 const $view = document.getElementById('m-sport');
 const state = { user: null, alle: [], weg: [], toonWeg: false, lijst: null, gewicht: {}, status: null, fout: null, jaar: null, groep: '', maat: 'km', blad: 0, details: new Map(), records: {}, strava: {}, namen: {}, hand: {}, uit: {}, melding: '', import: null, rec: { groep: '', jaar: '', maat: 'km' } };
@@ -178,7 +178,7 @@ export const samenvatting = () => ({ klaar: !!state.lijst || !!state.fout, fout:
 export async function gebruiker(u) {
   Object.assign(state, { user: u, alle: [], weg: [], toonWeg: false, lijst: null, gewicht: {}, status: null, fout: null, details: new Map(), records: {}, strava: {}, namen: {}, hand: {}, uit: {}, melding: '', import: null });
   if (!u) return;
-  try { const [d, k] = await Promise.all([store.laad(u), store.laadKeuzes(u)]); if (state.user === u) { Object.assign(state, d, { alle: d.lijst, weg: k.weg ?? [], namen: k.namen ?? {}, hand: k.hand ?? {}, uit: k.uit ?? {} }); geefNamen(); zichtbaar(); } }
+  try { const [d, k] = await Promise.all([store.laad(u), store.laadKeuzes(u)]); if (state.user === u) { Object.assign(state, d, { alle: d.lijst.map(herstel), weg: k.weg ?? [], namen: k.namen ?? {}, hand: k.hand ?? {}, uit: k.uit ?? {} }); geefNamen(); zichtbaar(); } }
   catch (e) { state.fout = `Sport laden mislukt: ${e.message}`; }
   render(); gewijzigd();
 }
