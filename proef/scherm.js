@@ -57,6 +57,10 @@ function rekSvg(svg, z) {
   if (!width || !height) return;
   const sx = z / (width / W), sy = z / (height / H);
   svg.setAttribute('preserveAspectRatio', 'none');
+  // Stroom (sjabloon), kaart "Per jaar": afgeronde staven.
+  if (location.hash === '#/verbruik/stroom' && svg.closest('[data-id="jaar"]')) {
+    for (const r of svg.querySelectorAll('rect:not(.kolom)')) { r.setAttribute('rx', 6 * sx); r.setAttribute('ry', 6 * sy); }
+  }
   for (const t of svg.querySelectorAll('text, circle')) {
     const x = t.getAttribute('x') ?? t.getAttribute('cx'), y = t.getAttribute('y') ?? t.getAttribute('cy');
     t.setAttribute('transform', `translate(${x} ${y}) scale(${sx} ${sy}) translate(${-x} ${-y})`);
