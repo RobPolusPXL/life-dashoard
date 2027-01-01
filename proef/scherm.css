@@ -78,4 +78,7 @@
   #m-loon .vol .lijst :is(th, td), #m-loon .vol .lijst .totaal :is(th, td) { padding-top: 4px; padding-bottom: 4px; }
   #m-loon .vol .noot { font-size: 11px; line-height: 1.4; }
   #m-loon .vol .g-verdeel { height: 22px; margin-bottom: 8px; }
+  #m-loon .vol .g-balken { gap: 2px; } #m-loon .vol .g-brij { padding: 1px 0; } #m-loon .vol .vult .g-balken .g-bbak { height: 13px; }
+  #m-loon .vol .g-brij > :is(span, b) { font-size: 12px; line-height: 15px; }
+  #m-loon .vol .vult .g-vlak { flex-basis: 84px; min-height: 84px; }
 }

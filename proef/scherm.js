@@ -15,6 +15,7 @@ const INDELING = {
   '#/verbruik/water': [JAAR, DAG, [1, 'Lek, personen en kosten', 'lek', 'persoon', '+wkost']],
   '#/verbruik/kosten': [[1.5, 'Gekozen periode', '+kmaand', 'split'], [1, 'Over de jaren', '+kjaar'], [1, 'Afrekening en contract', 'prognose', 'vastvar', '.los']],
   '#/loon': [[1.5, 'Loon per maand', '.tegels', '+Uitbetaald', 'Per maand'], [1.15, 'Waar het naartoe gaat', 'Waar gaat', 'Vergoedingen', '4/5'], [1, 'Maaltijd- en ecocheques', '+Maaltijd']],
+  '#/loon/jaren': [[1.5, 'Loon per jaar', '.tegels', '+Uitbetaald', 'Overzicht'], [1.15, 'Netto loon en index', '+Netto loon', '+Van bruto', '+Index'], [1, 'Dagen, cheques en fiets', '+Gewerkte', '+Maaltijd', '+Fiets']],
 };
 const MELDING = ['lekalarm', 'herinnering', 'contractstatus']; // vragen ze aandacht, dan bovenaan
 
