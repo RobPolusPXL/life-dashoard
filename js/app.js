@@ -62,6 +62,9 @@ init((u) => {
 }).catch((err) => { fout = err.message; teken(); });
 teken();
 
+// Proefindeling voor 34 inch: alleen met ?proef in het adres. Zonder verandert er niets.
+if (new URLSearchParams(location.search).has('proef')) import('../proef/scherm.js').then((m) => m.schikIn([document.getElementById('m-verbruik')]));
+
 if ('serviceWorker' in navigator && !DEMO) {
   // Nieuwe versie geïnstalleerd: één keer herladen zodat je meteen de nieuwste app ziet.
   const had = !!navigator.serviceWorker.controller;
