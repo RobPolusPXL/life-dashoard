@@ -24,21 +24,24 @@ const deel = () => { const [, a = '', b = ''] = location.hash.replace(/^#/, '').
 const MENU = {
   overzicht: [],
   verbruik: [['#/verbruik', 'Thuis'], ['#/verbruik/stroom', 'Stroom'], ['#/verbruik/gas', 'Gas'], ['#/verbruik/water', 'Water'], ['#/verbruik/kosten', 'Kosten']],
-  financien: [['#/loon', 'Loon per maand'], ['#/loon/jaren', 'Loon per jaar'], ['#/loon/werk', 'Werk'], ['#/sparen', 'Sparen']],
+  financien: [['#/loon', 'Loon', [['#/loon', 'Per maand'], ['#/loon/jaren', 'Jaren'], ['#/loon/werk', 'Werk']]], ['#/sparen', 'Sparen']],
   gegevens: [['#/gegevens', 'Inladen'], ['#/verbruik/import', 'Verbruik'], ['#/loon/gegevens', 'Loon'], ['#/sparen/gegevens', 'Sparen']],
 };
 function menu(a, b) {
-  const alle = Object.values(MENU).flat().map(([h]) => h);
+  const alle = Object.values(MENU).flat().flatMap(([h, , onder = []]) => [h, ...onder.map(([x]) => x)]);
   // Schermen zonder eigen menupunt (een fiche, een jaar) horen bij het eerste punt van hun onderdeel.
   const hier = alle.includes(`#/${a}/${b}`) ? `#/${a}/${b}` : `#/${a}`;
-  const groep = Object.keys(MENU).find((g) => MENU[g].some(([h]) => h === hier)) ?? 'overzicht';
-  const links = (g) => MENU[g].map(([h, naam]) => `<a href="${h}"${h === hier ? ' class="actief" aria-current="page"' : ''}>${naam}</a>`).join('');
+  const isHier = ([h, , onder]) => h === hier || !!onder?.some(([x]) => x === hier);
+  const groep = Object.keys(MENU).find((g) => MENU[g].some(isHier)) ?? 'overzicht';
+  const link = (p) => `<a href="${p[0]}"${isHier(p) ? ` class="actief"${p[2] ? '' : ' aria-current="page"'}` : ''}>${p[1]}</a>`;
   document.querySelectorAll('nav [data-deel]').forEach((g) => {
     g.querySelector('a').classList.toggle('actief', g.dataset.deel === groep);
-    g.querySelector('.sub-menu').innerHTML = links(g.dataset.deel);
+    g.querySelector('.sub-menu').innerHTML = MENU[g.dataset.deel].map((p) => link(p) + (p[2] ? `<div class="sub-menu">${p[2].map(link).join('')}</div>` : '')).join('');
   });
-  $sub.innerHTML = links(groep); $sub.hidden = !MENU[groep].length;
-  $sub.querySelector('.actief')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  // Gsm: de groep bovenaan, en daaronder een tweede rij als het gekozen onderdeel eigen pagina's heeft.
+  const onder = MENU[groep].find(isHier)?.[2];
+  $sub.innerHTML = [MENU[groep], onder].filter((x) => x?.length).map((rij) => `<div>${rij.map(link).join('')}</div>`).join(''); $sub.hidden = !MENU[groep].length;
+  $sub.querySelectorAll('.actief').forEach((x) => x.scrollIntoView({ block: 'nearest', inline: 'center' }));
 }
 
 function teken() {

@@ -25,8 +25,10 @@ nav [data-deel] > a { display: flex; flex-direction: column; align-items: center
 nav a.actief { color: #fff; }
 nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 nav .sub-menu, nav .naam { display: none; }
-#subnav { display: flex; gap: 18px; overflow-x: auto; scrollbar-width: none; margin-bottom: 14px; border-bottom: 1px solid var(--glasrand); }
-#subnav::-webkit-scrollbar { display: none; }
+#subnav { margin-bottom: 14px; }
+#subnav div { display: flex; gap: 18px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--glasrand); }
+#subnav div + div a { font-size: 13px; }
+#subnav div::-webkit-scrollbar { display: none; }
 #subnav a { flex: none; padding: 10px 0; font-size: 14px; font-weight: 500; color: var(--mute); text-decoration: none; border-bottom: 2px solid transparent; }
 #subnav a.actief { color: #fff; border-color: #fff; }
 
@@ -45,6 +47,8 @@ nav .sub-menu, nav .naam { display: none; }
   nav .sub-menu { display: flex; flex-direction: column; margin: 2px 0 6px 21px; border-left: 1px solid var(--glasrand); }
   nav .sub-menu:empty { display: none; }
   nav .sub-menu a { padding: 7px 0 7px 21px; font-size: 13.5px; }
+  nav .sub-menu .sub-menu { margin: 0 0 4px 21px; }
+  nav .sub-menu .sub-menu a { padding: 5px 0 5px 16px; font-size: 13px; }
   nav .sub-menu a.actief { color: #fff; font-weight: 600; }
   #m-overzicht .tegels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
