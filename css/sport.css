@@ -43,7 +43,7 @@
 }
 
 /* Records */
-.rectegels .tegel { font: inherit; text-align: left; cursor: pointer; color: inherit; } .rectegels .tegel.aan { border-color: #338ced; } .rectegels .tegel:hover { background: #20252E; }
+.rectegels .tegel { font: inherit; text-align: left; cursor: pointer; color: inherit; } .rectegels .tegel.aan { border-color: var(--k); background: color-mix(in srgb, var(--k) 10%, var(--kaart)); } .rectegels .tegel:hover { background: #20252E; }
 #m-sport .rec :is(th, td):nth-child(3) { text-align: left; } #m-sport .rec td:nth-child(3) { width: 50%; max-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #m-sport .rec a { color: inherit; text-decoration: none; } #m-sport .rec b { font-weight: 600; white-space: nowrap; } #m-sport .rec tr[data-href] { cursor: pointer; } #m-sport .rec tr[data-href]:hover { background: #20252E; }
 #m-sport .rec small { display: block; color: var(--mute); font-size: 11.5px; } #m-sport .rec small.smal { display: none; } #m-sport .rec :is(th, td) { white-space: nowrap; }
@@ -53,3 +53,5 @@
 .potlood { background: none; border: 0; padding: 6px; margin-left: 6px; cursor: pointer; color: var(--mute); vertical-align: middle; } .potlood:hover { color: var(--tekst); } .potlood svg { width: 18px; height: 18px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
 @media (max-width: 699px) { #m-sport .rec.top :is(th, td):nth-child(4) { display: none; } #m-sport .rec small.smal { display: block; } #m-sport .rec td:nth-child(3) { width: 40%; } }
 @media (min-width: 700px) { .periodes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; } }
+.balk { display: block; height: 5px; margin-top: 5px; border-radius: 3px; background: #20252E; overflow: hidden; } .balk i { display: block; height: 100%; border-radius: 3px; }
+.plaats { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 12px; font-weight: 600; } .plaats.p1 { background: #f2c94c; color: #14171c; } .plaats.p2 { background: #c3cad4; color: #14171c; } .plaats.p3 { background: #cd7f45; color: #14171c; }
