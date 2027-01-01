@@ -49,7 +49,8 @@
 #m-sport .rec small { display: block; color: var(--mute); font-size: 11.5px; } #m-sport .rec small.smal { display: none; } #m-sport .rec :is(th, td) { white-space: nowrap; }
 #m-sport .mini { font: inherit; font-size: 11.5px; color: var(--mute); background: none; border: 1px solid var(--rand); border-radius: 8px; padding: 3px 8px; cursor: pointer; white-space: nowrap; } #m-sport .mini:is(:hover, .aan) { color: var(--tekst); border-color: var(--zacht); }
 #m-sport .link { font: inherit; color: #6bb2f7; background: none; border: 0; padding: 0; cursor: pointer; }
-.periodes { display: flex; flex-direction: column; gap: 14px; } .periodes h3 { margin: 0 0 2px; font-size: 13px; font-weight: 600; } .periodes small, #m-sport .lijst th small { display: block; margin-left: 0; color: var(--mute); font-size: 11.5px; }
+.periodes { display: flex; flex-direction: column; gap: 14px; } .periodes h3 { margin: 0 0 2px; font-size: 13px; font-weight: 600; } #m-sport :is(.periodes, .reeks) th small { display: block; margin-left: 0; color: var(--mute); font-size: 11.5px; }
+#m-sport .act.weg td:nth-child(n+3) { display: table-cell; } .potlood + .potlood { margin-left: 0; }
 .potlood { background: none; border: 0; padding: 6px; margin-left: 6px; cursor: pointer; color: var(--mute); vertical-align: middle; } .potlood:hover { color: var(--tekst); } .potlood svg { width: 18px; height: 18px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
 @media (max-width: 699px) { #m-sport .rec.top :is(th, td):nth-child(4) { display: none; } #m-sport .rec small.smal { display: block; } #m-sport .rec td:nth-child(3) { width: 40%; } }
 @media (min-width: 700px) { .periodes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; } }

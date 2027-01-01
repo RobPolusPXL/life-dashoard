@@ -67,6 +67,6 @@ export function records(state) {
       pow.length ? kaart('Beste vermogen', tabel(pow.map((d) => `P:${d}`), 'Duur', (d) => DUUR[d])) : '',
       afst.length ? kaart('Snelste afstanden', tabel(afst.map((d) => `S:${d}`), 'Afstand', (d) => kmNaam(+d))) : '',
       kaart('Beste periodes', `<div class="periodes">${wat.map(([f, n, fmt]) => `<div><h3><i class="stip" style="background:${MAAT[f].kleur}"></i>${n}</h3><table class="lijst">${per.map(([p, s, lab]) => { const [b, v] = som(s, (a) => a[f]); return `<tr><th>${p}<small>${lab(b)}</small></th><td style="color:${MAAT[f].kleur}">${fmt(v)}</td></tr>`; }).join('')}</table></div>`).join('')}</div>`, { breed: true }),
-      kaart('Langste reeks', `<table class="lijst"><tr><th>Dagen na elkaar<small>${kort(dagen.van)} – ${kort(dagen.tot)}</small></th><td style="color:#FF8A4C">${dagen.n} dagen</td></tr><tr><th>Weken na elkaar<small>${kort(weken.van)} – ${kort(plus(weken.tot, 6))}</small></th><td style="color:#FF8A4C">${weken.n} weken</td></tr></table>`, { breed: true, sub: 'alle sporten samen' }),
+      kaart('Langste reeks', `<table class="lijst"><tr><th>Dagen na elkaar<small>${kort(dagen.van)} – ${kort(dagen.tot)}</small></th><td style="color:#FF8A4C">${dagen.n} dagen</td></tr><tr><th>Weken na elkaar<small>${kort(weken.van)} – ${kort(plus(weken.tot, 6))}</small></th><td style="color:#FF8A4C">${weken.n} weken</td></tr></table>`, { breed: true, sub: 'alle sporten samen', extra: 'reeks' }),
     ) : ''}`;
 }

@@ -9,9 +9,11 @@ import { leesStrava, zoekNamen } from './strava.js';
 import { esc, nf, duur, GROEP, groepVan, datum } from './basis.js';
 
 const $view = document.getElementById('m-sport');
-const state = { user: null, lijst: null, gewicht: {}, status: null, fout: null, jaar: null, groep: '', maat: 'km', blad: 0, details: new Map(), records: {}, namen: {}, hand: {}, uit: {}, melding: '', import: null, rec: { groep: '', jaar: '', maat: 'km' } };
+const state = { user: null, alle: [], weg: [], toonWeg: false, lijst: null, gewicht: {}, status: null, fout: null, jaar: null, groep: '', maat: 'km', blad: 0, details: new Map(), records: {}, namen: {}, hand: {}, uit: {}, melding: '', import: null, rec: { groep: '', jaar: '', maat: 'km' } };
 // Volgorde: wat je zelf aanpaste, dan Strava, dan Garmin (a.g)
-const geefNamen = () => { for (const a of state.lijst) { a.g ??= a.n ?? ''; a.n = state.hand[a.id] ?? state.namen[a.id] ?? (a.g || undefined); } };
+const geefNamen = () => { for (const a of state.alle) { a.g ??= a.n ?? ''; a.n = state.hand[a.id] ?? state.namen[a.id] ?? (a.g || undefined); } };
+// Verwijderde activiteiten blijven in Firebase staan, maar tellen nergens mee. Zo komen ze 's nachts niet terug en kun je ze terugzetten.
+const zichtbaar = () => { const w = new Set(state.weg); state.lijst = state.alle.filter((a) => !w.has(a.id)); };
 const bewaarKeuzes = () => store.bewaarKeuzes(state.user, state);
 const MND = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
 const MND_VOL = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
@@ -25,9 +27,12 @@ const PER_BLAD = 10;
 
 function overzicht() {
   const alle = state.lijst;
-  if (!alle.length) return `<section class="leeg"><h2>Nog geen sportgegevens</h2><p>Zodra de taak bij GitHub gelopen heeft, staan je activiteiten van Garmin hier.</p></section>`;
+  if (!alle.length && !state.weg.length) return `<section class="leeg"><h2>Nog geen sportgegevens</h2><p>Zodra de taak bij GitHub gelopen heeft, staan je activiteiten van Garmin hier.</p></section>`;
   // Een toestel zonder ingestelde klok geeft een onmogelijk jaar; die tellen niet mee in de grafieken.
   const goed = alle.filter((a) => +a.d.slice(0, 4) >= 2000), zonder = alle.length - goed.length;
+  const weg = state.alle.filter((a) => state.weg.includes(a.id)).reverse();
+  const wegLijst = weg.length ? `<p class="noot">${weg.length} ${weg.length === 1 ? 'activiteit' : 'activiteiten'} verwijderd. <button type="button" class="link" data-toonweg="1">${state.toonWeg ? 'Verbergen' : 'Bekijken'}</button></p>${state.toonWeg ? `<div class="scroll"><table class="tabel act weg"><tbody>${weg.map((a) => `<tr><th>${datum(a.d, { day: 'numeric', month: 'short', year: 'numeric' })}</th><td>${esc(a.n ?? GROEP[groepVan(a)].naam)}</td><td>${a.km ? `${nf(a.km, 1)} km` : ''}</td><td><button type="button" class="mini" data-herstel="${a.id}">Terugzetten</button></td></tr>`).join('')}</tbody></table></div>` : ''}` : '';
+  if (!goed.length) return `<header class="kop"><h1>Sport</h1></header>${kaart('Activiteiten', wegLijst)}`;
   const jaren = [...new Set(goed.map((a) => +a.d.slice(0, 4)))].sort();
   const jaar = jaren.includes(state.jaar) ? state.jaar : jaren.at(-1), M = MAAT[state.maat];
   const groepen = Object.keys(GROEP).filter((g) => goed.some((a) => groepVan(a) === g));
@@ -73,7 +78,7 @@ function overzicht() {
       kaart(`${jaar} tegen vorige jaren`, balken([...jaren].reverse().slice(0, 10).map((j) => ({ label: String(j), gedimd: j !== jaar, waarden: { v: som(tm(J(j)), M.van) } })), [{ k: 'v', naam: `${M.naam}${lopend ? ' tot en met vandaag' : ' hele jaar'}`, kleur: state.groep ? GROEP[state.groep].kleur : '#338ced' }], { fmt: M.fmt })),
       kaart('Per jaar', kolommen(jaren.map((j) => (innerWidth < 700 && jaren.length > 8 ? `'${String(j).slice(2)}` : String(j))), reeksen(perJaar), { fmt: M.fmt, asFmt: M.as, tipKop: jaren.map(String), tipExtra: perJaar.map(aantal), topLabel: jaren.length <= 12 ? perJaar.map((l) => kort(som(l, M.van))) : null }) + (zonder ? `<p class="noot">${zonder} ${zonder === 1 ? 'activiteit heeft' : 'activiteiten hebben'} geen juiste datum en ${zonder === 1 ? 'telt' : 'tellen'} hier niet mee.</p>` : ''), { sub: M.naam.toLowerCase() }),
       kaart(`Activiteiten in ${jaar}`, `<div class="scroll"><table class="tabel act"><thead><tr><th>Datum</th><th>Naam</th><th>km</th><th>Tijd</th><th>km/u</th><th>bpm</th></tr></thead><tbody>${rijen.map((a) => `<tr data-href="#/sport/${a.id}"><th>${+a.d.slice(8, 10)} ${MND[+a.d.slice(5, 7) - 1]}</th><td><i class="stip" style="background:${GROEP[groepVan(a)].kleur}"></i><a href="#/sport/${a.id}">${esc(a.n ?? GROEP[groepVan(a)].naam)}</a></td><td>${a.km ? nf(a.km, 1) : ''}</td><td>${duur(a.t)}</td><td>${a.km && a.v ? nf(a.v, 1) : ''}</td><td>${a.hr ?? ''}</td></tr>`).join('')}</tbody></table></div>
-        ${bladen > 1 ? `<div class="bladeren"><button type="button" class="knop" data-blad="${blad - 1}"${blad ? '' : ' disabled'}>Nieuwer</button><span>${blad + 1} van ${bladen}</span><button type="button" class="knop" data-blad="${blad + 1}"${blad < bladen - 1 ? '' : ' disabled'}>Ouder</button></div>` : ''}`, { breed: true, sub: aantal(y) }),
+        ${bladen > 1 ? `<div class="bladeren"><button type="button" class="knop" data-blad="${blad - 1}"${blad ? '' : ' disabled'}>Nieuwer</button><span>${blad + 1} van ${bladen}</span><button type="button" class="knop" data-blad="${blad + 1}"${blad < bladen - 1 ? '' : ' disabled'}>Ouder</button></div>` : ''}${wegLijst}${state.melding ? `<p class="slecht">${esc(state.melding)}</p>` : ''}`, { breed: true, sub: aantal(y) }),
       kaart('Per sport', `<table class="lijst">${perSport.map(({ g: k, l }) => `<tr><th><i class="stip" style="background:${GROEP[k].kleur}"></i>${GROEP[k].naam}<small>${aantal(l)}</small></th><td>${som(l, MAAT.km.van) ? `${MAAT.km.fmt(som(l, MAAT.km.van))} · ` : ''}${MAAT.t.fmt(som(l, MAAT.t.van))}</td></tr>`).join('')}</table>`, { sub: String(jaar) }),
       kaart('Gewicht', gew, { sub: 'gemiddelde per maand' }),
     )}`;
@@ -103,6 +108,9 @@ function render() {
 $view.addEventListener('click', (e) => {
   const t = e.target.closest('button'), rij = e.target.closest('[data-href]');
   if (rij && !e.target.closest('a, button')) { location.hash = rij.dataset.href; return; }
+  if (t?.dataset.verwijder) { verwijder(+t.dataset.verwijder); return; }
+  if (t?.dataset.herstel) { zetWeg(state.weg.filter((i) => i !== +t.dataset.herstel)); return; }
+  if (t?.dataset.toonweg) { const y = scrollY; state.toonWeg = !state.toonWeg; render(); scrollTo(0, y); return; }
   if (t?.dataset.hernoem) { hernoem(t.dataset.hernoem); return; }
   if (!t || t.closest('.act-detail')) return;
   const y = scrollY, d = t.dataset;
@@ -123,6 +131,16 @@ async function telt(k, lijst) {
   const oud = state.uit, y = scrollY;
   state.uit = { ...state.uit, [k]: lijst }; state.melding = ''; render(); scrollTo(0, y);
   try { await bewaarKeuzes(); } catch (e) { state.uit = oud; state.melding = `Opslaan mislukt: ${e.message}`; render(); scrollTo(0, y); }
+}
+async function zetWeg(weg) {
+  const oud = state.weg, y = scrollY;
+  Object.assign(state, { weg, melding: '' }); zichtbaar(); render(); scrollTo(0, y); gewijzigd();
+  try { await bewaarKeuzes(); } catch (e) { Object.assign(state, { weg: oud, melding: `Opslaan mislukt: ${e.message}` }); zichtbaar(); render(); }
+}
+function verwijder(id) {
+  const a = state.alle.find((x) => x.id === id);
+  if (!a || !window.confirm(`"${a.n ?? GROEP[groepVan(a)].naam}" van ${datum(a.d)} verwijderen uit het dashboard?\n\nZe telt dan nergens meer mee. Bij Garmin en Strava verandert er niets. Je kunt ze terugzetten onderaan de lijst op Sport.`)) return;
+  Object.assign(state, { jaar: +a.d.slice(0, 4), blad: 0 }); location.hash = '#/sport'; zetWeg([...state.weg, id]);
 }
 async function hernoem(id) {
   const a = state.lijst.find((x) => String(x.id) === id), naam = window.prompt('Naam van deze activiteit (leeg = de oorspronkelijke naam):', a.n ?? '');
@@ -149,7 +167,7 @@ export async function inlezen(bestanden) {
 export async function bewaarIngelezen() {
   if (!state.import) return '';
   const { namen, anders } = state.import;
-  await store.bewaarKeuzes(state.user, { namen, hand: state.hand, uit: state.uit });
+  await store.bewaarKeuzes(state.user, { namen, hand: state.hand, uit: state.uit, weg: state.weg });
   Object.assign(state, { namen, import: null }); geefNamen();
   return `Sport: ${nf(anders)} namen aangepast.`;
 }
@@ -158,9 +176,9 @@ export async function bewaarIngelezen() {
 export const toon = render;
 export const samenvatting = () => ({ klaar: !!state.lijst || !!state.fout, fout: state.fout, leeg: !state.lijst?.length });
 export async function gebruiker(u) {
-  Object.assign(state, { user: u, lijst: null, gewicht: {}, status: null, fout: null, details: new Map(), records: {}, namen: {}, hand: {}, uit: {}, melding: '', import: null });
+  Object.assign(state, { user: u, alle: [], weg: [], toonWeg: false, lijst: null, gewicht: {}, status: null, fout: null, details: new Map(), records: {}, namen: {}, hand: {}, uit: {}, melding: '', import: null });
   if (!u) return;
-  try { const [d, k] = await Promise.all([store.laad(u), store.laadKeuzes(u)]); if (state.user === u) { Object.assign(state, d, { namen: k.namen ?? {}, hand: k.hand ?? {}, uit: k.uit ?? {} }); geefNamen(); } }
+  try { const [d, k] = await Promise.all([store.laad(u), store.laadKeuzes(u)]); if (state.user === u) { Object.assign(state, d, { alle: d.lijst, weg: k.weg ?? [], namen: k.namen ?? {}, hand: k.hand ?? {}, uit: k.uit ?? {} }); geefNamen(); zichtbaar(); } }
   catch (e) { state.fout = `Sport laden mislukt: ${e.message}`; }
   render(); gewijzigd();
 }

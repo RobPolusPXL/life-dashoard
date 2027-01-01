@@ -13,10 +13,10 @@ export async function laad(user) {
   return { lijst: Object.entries(docs).filter(([k]) => k.startsWith('jaar-')).flatMap(([, d]) => d.lijst).sort((a, b) => (a.d < b.d ? -1 : 1)), gewicht: docs.gewicht?.dagen ?? {}, status: docs.status ?? null, records: JSON.parse(docs.records?.j ?? '{}') };
 }
 // Eigen keuzes, los van wat de taak ophaalt: users/{uid}/instellingen/sport
-// = { namen: uit Strava { id: naam }, hand: zelf aangepast { id: naam }, uit: telt niet mee { record: [id] } }
+// = { namen: uit Strava { id: naam }, hand: zelf aangepast { id: naam }, uit: telt niet mee { record: [id] }, weg: verwijderd uit het dashboard [id] }
 const keuzes = (user) => fb.f.doc(fb.db, 'users', user.uid, 'instellingen', 'sport');
 export async function laadKeuzes(user) { if (user.demo) return {}; const s = await fb.f.getDoc(keuzes(user)); return s.exists() ? s.data() : {}; }
-export async function bewaarKeuzes(user, { namen, hand, uit }) { if (!user.demo) await fb.f.setDoc(keuzes(user), { namen, hand, uit }); }
+export async function bewaarKeuzes(user, { namen, hand, uit, weg }) { if (!user.demo) await fb.f.setDoc(keuzes(user), { namen, hand, uit, weg }); }
 export async function detail(user, id) {
   if (user.demo) return (await demoLaden()).sportdetail[id] ?? null;
   const s = await fb.f.getDoc(fb.f.doc(fb.db, 'users', user.uid, 'sportdetail', String(id)));
