@@ -11,7 +11,7 @@ const DAG = [1.15, 'Doorheen de dag', '+uur', '+dagprofiel'];
 const INDELING = {
   '#/verbruik': [[1.15, 'Laatste dagen', '+.tegels', '+week'], [0.8, 'Dit jaar', '+ringen'], [1.15, 'Kosten', '+kosten12', '+prognose', '+contractstatus']],
   '#/verbruik/stroom': [JAAR, DAG, [1, 'Pieken en vaste verbruikers', '+piek', 'drukste', 'sluip', 'dagnacht']],
-  '#/verbruik/gas': [JAAR, DAG, [0.95, 'Buiten', '+temp']],
+  '#/verbruik/gas': [JAAR, DAG, [1, 'Buiten', '+temp']],
   '#/verbruik/water': [[1, ...JAAR.slice(1)], [1.25, ...DAG.slice(1)], [1, 'Lek, personen en kosten', 'lek', 'persoon', '+wkost']],
   '#/verbruik/kosten': [[1.5, 'Gekozen periode', '+kmaand', 'split'], [1, 'Over de jaren', '+kjaar'], [1, 'Afrekening en contract', 'prognose', 'vastvar', '.los']],
 };
@@ -58,7 +58,7 @@ function rekSvg(svg, z) {
   const sx = z / (width / W), sy = z / (height / H);
   svg.setAttribute('preserveAspectRatio', 'none');
   // Stroom (sjabloon), kaart "Per jaar": afgeronde staven.
-  if (location.hash === '#/verbruik/stroom' && svg.closest('[data-id="jaar"]')) {
+  if (['#/verbruik/stroom', '#/verbruik/gas'].includes(location.hash) && svg.closest('[data-id="jaar"]')) {
     for (const r of svg.querySelectorAll('rect:not(.kolom)')) { r.setAttribute('rx', 6 * sx); r.setAttribute('ry', 6 * sy); }
   }
   for (const t of svg.querySelectorAll('text, circle')) {
@@ -67,21 +67,49 @@ function rekSvg(svg, z) {
   }
 }
 
+// Zonder de verschijn-animatie mee te meten.
+const bovenkant = (el) => { let y = 0; for (let e = el; e; e = e.offsetParent) y += e.offsetTop; return y; };
 function pasTe(vol, z, hoog) {
   vol.style.zoom = z; vol.style.height = `${hoog / z}px`;
   for (const k of vol.querySelectorAll('.kol')) if (k.scrollHeight > k.clientHeight + 1) return false;
   for (const k of vol.querySelectorAll('.kaart, .tegel, .scroll, .heat')) if (k.scrollWidth > k.clientWidth + 1) return false;
   return true;
 }
+// Stroom is het sjabloon: Gas neemt vergroting en kaarthoogtes van Stroom over, zodat niets verspringt.
+const GEDEELD = ['maand', 'jaren', 'jaar', 'uur', 'dagprofiel'];
+const sleutel = () => `proef-stroom-${innerWidth}x${innerHeight}`;
+function bewaarMaat(vol, z) {
+  const maat = { z };
+  for (const id of GEDEELD) { const k = vol.querySelector(`[data-id="${id}"]`); if (k) maat[id] = k.getBoundingClientRect().height / z; }
+  try { localStorage.setItem(sleutel(), JSON.stringify(maat)); } catch { /* dan de berekende maat */ }
+}
+function stroomMaat(hoog) {
+  try { const m = JSON.parse(localStorage.getItem(sleutel())); if (m?.z && m.maand && m.uur) return m; } catch { /* geen opslag */ }
+  // Stroom nog niet geopend op dit venster: bereken wat Stroom zou nemen.
+  const z = Math.max(0.85, Math.min(1.4, Math.floor((innerHeight - 345) * 0.0316) / 20)), T = hoog / z - 33.2 - 16;
+  return { z, maand: T / 2, jaren: T / 2, jaar: T / 2, uur: T / 2 + 26.2, dagprofiel: T / 2 - 26.2 };
+}
+function volgStroom(vol, hoog) {
+  const m = stroomMaat(hoog);
+  for (const id of GEDEELD) {
+    const k = vol.querySelector(`[data-id="${id}"]`), vak = k?.parentElement.matches('.naast') ? k.parentElement : k;
+    if (!vak || !m[id]) continue;
+    vak.classList.add('vast'); vak.style.flexBasis = `${m[id]}px`;
+  }
+  return pasTe(vol, m.z, hoog) ? m.z : 0;
+}
 function vul(vol) {
   if (!vol.isConnected || !vol.clientWidth) return;
-  const hoog = innerHeight - (vol.parentElement.getBoundingClientRect().top + scrollY) - vol.previousElementSibling.getBoundingClientRect().height - 18 - 24;
+  const hoog = innerHeight - bovenkant(vol.parentElement) - vol.previousElementSibling.getBoundingClientRect().height - 18 - 24;
   const los = vol.classList.contains('losse');
-  let z = vol.classList.contains('thuis') ? 1.9 : 1.4;
+  const volgt = location.hash === '#/verbruik/gas' ? volgStroom(vol, hoog) : 0;
+  if (!volgt) for (const k of vol.querySelectorAll('.vast')) { k.classList.remove('vast'); k.style.flexBasis = ''; }
+  let z = volgt || (vol.classList.contains('thuis') ? 1.9 : 1.4);
   const min = 0.85;
-  while (z > min && !pasTe(vol, z, hoog)) z = Math.round((z - 0.05) * 100) / 100;
+  while (!volgt && z > min && !pasTe(vol, z, hoog)) z = Math.round((z - 0.05) * 100) / 100;
   if (!pasTe(vol, z, hoog) || los) { vol.style.height = ''; vol.style.minHeight = los ? '' : `${hoog / z}px`; } // dan liever scrollen dan onleesbaar klein
   vol.dataset.zoom = z;
+  if (location.hash === '#/verbruik/stroom') bewaarMaat(vol, z);
   for (const s of vol.querySelectorAll('svg.grafiek')) rekSvg(s, z);
 }
 
@@ -94,10 +122,16 @@ function schik(el) {
   boven.className = 'bovenrij'; boven.append(...kop);
   for (const k of [...kaarten]) if (MELDING.includes(k.dataset.id) && k.matches('.let-op')) { boven.append(k); kaarten.splice(kaarten.indexOf(k), 1); }
   const plan = indelingVoor(location.hash);
+  // Gas: de zin over de buitentemperatuur hoort bij de kaart Buitentemperatuur.
+  if (location.hash === '#/verbruik/gas') {
+    const zin = [...el.querySelectorAll('[data-id="dagprofiel"] .conclusies li')].find((l) => l.textContent.startsWith('Buiten was'));
+    const doel = el.querySelector('[data-id="temp"] .conclusies');
+    if (zin && doel) doel.append(zin);
+  }
   vol.className = 'vol';
   // Zonder gemeente (of tijdens het laden) is er geen temperatuurgrafiek: dan geen eigen vak.
   const temp = kaarten.find((k) => k.dataset.id === 'temp');
-  vol.append(...bouw(temp && !temp.querySelector('svg') ? [JAAR, [...DAG, 'temp']] : plan, kaarten));
+  vol.append(...bouw(temp && !temp.querySelector('svg') && location.hash !== '#/verbruik/gas' ? [JAAR, [...DAG, 'temp']] : plan, kaarten));
   vol.classList.toggle('thuis', location.hash === '#/verbruik');
   el.replaceChildren(boven, vol);
   vul(vol);
