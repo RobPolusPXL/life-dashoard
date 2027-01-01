@@ -49,7 +49,9 @@ function opEnNeer(kol, hoogte = 170) {
 
 // Trapgrafiek van het saldo: het saldo blijft gelijk tot de volgende verrichting. Rode punten zijn opnames.
 const ms = (d) => Date.parse(d);
+let teller = 0; // elk verloop een eigen id: een verloop in een verborgen onderdeel werkt niet
 function trap(lijst, { van, tot, begin = null, eind = null, hoogte, as, label }) {
+  const id = `verloop${teller++}`;
   const X = (d) => (ms(d) - ms(van)) / (ms(tot) - ms(van)) * 100;
   const t = ticks(Math.max(begin ?? 0, ...lijst.map((x) => x.saldo))), top = t.at(-1);
   const Y = (v) => v / top * 100;
@@ -60,7 +62,7 @@ function trap(lijst, { van, tot, begin = null, eind = null, hoogte, as, label })
   const l = lijst.at(-1);
   return `<figure class="g" role="img" aria-label="${esc(label)}"><div class="g-vlak" style="height:${hoogte}px">
     ${t.map((v) => `<div class="g-lijn" style="bottom:${Y(v).toFixed(2)}%"><span>${eur(v, 0)}</span></div>`).join('')}
-    <svg class="g-svg" viewBox="0 0 1000 100" preserveAspectRatio="none"><path d="${pad}V100H${(pt[0][0] * 10).toFixed(1)}Z" fill="${K.saldo}" fill-opacity=".14"/>
+    <svg class="g-svg" viewBox="0 0 1000 100" preserveAspectRatio="none"><defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${K.saldo}" stop-opacity=".42"/><stop offset="1" stop-color="${K.saldo}" stop-opacity="0"/></linearGradient></defs><path d="${pad}V100H${(pt[0][0] * 10).toFixed(1)}Z" fill="url(#${id})"/>
       <path d="${pad}" fill="none" stroke="${K.saldo}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
     ${lijst.filter(isUit).map((x) => `<i class="punt uit" style="left:${X(x.datum).toFixed(2)}%;bottom:${Y(x.saldo).toFixed(2)}%"></i>`).join('')}
     <i class="punt nu" style="left:${X(l.datum).toFixed(2)}%;bottom:${Y(l.saldo).toFixed(2)}%"></i>

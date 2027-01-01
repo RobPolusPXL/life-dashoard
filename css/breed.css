@@ -17,4 +17,9 @@
   #m-sparen .held .g-vlak { height: 410px !important; }
   #m-sparen .jaarblok { align-content: stretch; grid-template-rows: auto 1fr; }
   #m-sparen .jaarblok .tussen { display: none; }
+
+  /* Overzicht: grafieken groeien mee met de hoogte van het scherm */
+  #m-overzicht .raster > .breed .g-vlak { height: clamp(220px, 30vh, 460px) !important; }
+  #m-overzicht .raster > .kaart:not(.breed) .g-vlak { height: clamp(150px, 17vh, 260px) !important; }
+  #m-overzicht .aandacht .conclusies li { border: 0 !important; }
 }

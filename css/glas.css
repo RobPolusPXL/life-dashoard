@@ -1,29 +1,86 @@
-/* Glas: doorschijnende kaarten met een lichtrand, op een achtergrond met licht erachter. */
-html[data-glas] { --rand: rgba(255,255,255,.12); --glasrand: rgba(255,255,255,.14); --mute: #B3BECC; --zacht: #D5DCE5;
+/* Glas: doorschijnende kaarten met een lichtrand, op donkergrijs met een zachte lichtval. Geen extra kleuren. */
+html:root { --licht: linear-gradient(118deg, #0E1116 0%, #2A2D33 28%, #14171C 50%, #2D3036 76%, #0E1116 100%);
+  --rand: rgba(255,255,255,.12); --glasrand: rgba(255,255,255,.14); --mute: #B4B9C1; --zacht: #D6D9DE;
   --g1: .13; --g2: .045; --schaduw: rgba(0,0,0,.4); }
-html[data-glas] body { background: none; }
-html[data-glas] body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: var(--licht), var(--bg); transition: background .3s; }
-html[data-glas] .module :is(.kaart, .tegel) { background: linear-gradient(150deg, rgba(255,255,255,var(--g1)), rgba(255,255,255,var(--g2)) 55%, rgba(255,255,255,calc(var(--g2) + .025)));
+html body { background: none; }
+html body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: var(--licht), var(--bg); }
+html .module :is(.kaart, .tegel) { background: linear-gradient(150deg, rgba(255,255,255,var(--g1)), rgba(255,255,255,var(--g2)) 55%, rgba(255,255,255,calc(var(--g2) + .025)));
   border-color: rgba(255,255,255,.15); box-shadow: inset 0 1px 0 rgba(255,255,255,.24), 0 16px 36px -14px var(--schaduw); }
-html[data-glas] .module a:is(.kaart, .tegel):hover { border-color: rgba(255,255,255,.34); }
-html[data-glas] .module .kaart.let-op { border-color: rgba(242,166,90,.65); }
-html[data-glas] :is(.week-kol, .conclusies li, .vergelijk div, .import li, .importlijst li, .verlof-saldo div, .stappen5) { background: rgba(4,8,16,.24) !important; border-color: rgba(255,255,255,.09) !important; }
-html[data-glas] .module .knop:not(.primair) { background: rgba(255,255,255,.1); }
-html[data-glas] .g-lijn { border-color: rgba(255,255,255,.1); }
-html[data-glas] #m-sparen .g-lijn.nul { border-color: rgba(255,255,255,.35); }
-html[data-glas] .ring-bg { stroke: rgba(255,255,255,.12); }
-html[data-glas] #m-sparen .jaarvakken button[aria-pressed="true"] { background: linear-gradient(150deg, rgba(57,135,229,.5), rgba(57,135,229,.16)); border-color: #8cc0ff; }
-html[data-glas] .terug { background: rgba(255,255,255,.1); }
-html[data-glas] nav { background: rgba(10,14,22,.5); }
-html[data-glas] nav [data-deel] > a.actief { background: rgba(255,255,255,.13); box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
-@media (max-width: 1099px) { html[data-glas] nav [data-deel] > a.actief { background: none; box-shadow: none; } }
+html .module a:is(.kaart, .tegel):hover { border-color: rgba(255,255,255,.34); }
+html .module .kaart.let-op { border-color: rgba(242,166,90,.65); }
+html :is(.week-kol, .conclusies li, .vergelijk div, .import li, .importlijst li, .verlof-saldo div, .stappen5) { background: rgba(0,0,0,.22) !important; border-color: rgba(255,255,255,.09) !important; }
+html .module .knop:not(.primair) { background: rgba(255,255,255,.1); }
+html .module .g-lijn { border-color: rgba(255,255,255,.1); }
+html #m-sparen .g-lijn.nul { border-color: rgba(255,255,255,.35); }
+html .module .ring-bg { stroke: rgba(255,255,255,.12); }
+html #m-sparen .jaarvakken button[aria-pressed="true"] { background: linear-gradient(150deg, rgba(255,255,255,.22), rgba(255,255,255,.1)); border-color: rgba(255,255,255,.55); }
+html .module .terug { background: rgba(255,255,255,.1); }
+html nav { background: rgba(14,17,22,.55); }
+html nav [data-deel] > a.actief { background: rgba(255,255,255,.13); box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
+@media (max-width: 1099px) { html nav [data-deel] > a.actief { background: none; box-shadow: none; } }
 
-/* A. Rook: grijs glas, koel licht schuin door het scherm */
-html[data-glas="rook"] { --bg: #0D1017; --licht: linear-gradient(118deg, #10141C 0%, #2A3342 30%, #161B25 52%, #2C3646 78%, #10141C 100%); }
-/* B. Diepblauw: één egaal verloop, zoals de kleur van Onze spaarweg */
-html[data-glas="blauw"] { --bg: #0A1623; --licht: linear-gradient(135deg, #1D4E86 0%, #10304F 34%, #0B1D31 62%, #173F6B 100%); --g1: .15; --g2: .05; }
-/* C. Kleur per onderdeel: het licht komt van boven en krijgt de kleur van waar je bent */
-html[data-glas="kleur"] { --tint: 74,104,150; --bg: #0C0F15; --licht: linear-gradient(180deg, rgba(var(--tint),.62) 0%, rgba(var(--tint),.3) 38%, rgba(var(--tint),.14) 100%); }
-html[data-glas="kleur"][data-deel="verbruik"] { --tint: 158,104,30; }
-html[data-glas="kleur"][data-deel="loon"] { --tint: 104,76,176; }
-html[data-glas="kleur"][data-deel="sparen"] { --tint: 32,104,182; }
+/* ---------- Vorm: groter, ronder, rustiger ---------- */
+html .module h1 { font-size: 34px; font-weight: 500; letter-spacing: -1px; line-height: 1.1; }
+html .module :is(.kaart, .tegel) { border-radius: 24px; }
+html .module .kaart { padding: 20px; gap: 16px; }
+html .module .tegel { padding: 16px 18px; }
+html .module .kaart-kop h2 { font-size: 15px; font-weight: 500; color: var(--zacht); }
+html .module .tw { font-weight: 500; letter-spacing: -.6px; }
+html .module .groot { font-weight: 500; letter-spacing: -1px; }
+html #m-sparen .saldo { font-weight: 500; letter-spacing: -2px; }
+html .module :is(.tl i, .g-leg i, .legende i:not(.d), .splitlegende i) { border-radius: 50%; }
+
+/* Geen vakjes in vakjes: lijnen en witruimte */
+html :is(.week-kol, .conclusies li, .vergelijk div, .stappen5) { background: none !important; border: 0 !important; border-radius: 0 !important; }
+html .module .conclusies { gap: 0; }
+html .module .conclusies li { padding: 11px 0 11px 20px; font-size: 13.5px; }
+html .module .conclusies li + li { border-top: 1px solid var(--rand) !important; }
+html .module .conclusies li::before { left: 0; top: 18px; }
+html .module .week-kol { padding: 2px 0; }
+html .module .week-kol + .week-kol, html .module .vergelijk div + div { border-left: 1px solid var(--rand) !important; padding-left: 16px; }
+html .module .vergelijk div { padding: 2px 0; }
+html .module .week-kol b { font-size: 24px; font-weight: 500; }
+html #m-sparen .stappen5 { padding: 2px 0; }
+html #m-sparen .stappen5 b { font-size: 20px; font-weight: 500; }
+
+/* Jaarkeuze als één schakelaar */
+html .module :is(.jaren, .chips[role]) { align-self: flex-start; max-width: 100%; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
+html .module :is(.jaren button, .chip) { border-color: transparent; padding: 6px 15px; }
+html .module :is(.jaren button, .chip):hover { color: #fff; }
+html .module .knop { border-radius: 999px; }
+
+/* Grafieken */
+html .module .g-lijn { border-color: rgba(255,255,255,.065); }
+html .module .g-stapel i:first-child { border-radius: 7px 7px 2px 2px; }
+html .module .g-stapel i:last-child { border-bottom-left-radius: 3px; border-bottom-right-radius: 3px; }
+html .module .g-kol { border-radius: 10px; }
+html #m-sparen .g-kol .op { border-radius: 7px 7px 0 0; }
+html #m-sparen .g-kol .neer { border-radius: 0 0 7px 7px; }
+html .module .g-verdeel { height: 14px; gap: 3px; }
+html .module .g-verdeel div { border-radius: 7px; }
+html .module .g-verdeel span { display: none; }
+html .module .splitbalk { height: 12px; border-radius: 6px; gap: 3px; }
+html #m-sparen .opb :is(i, u) { border-radius: 8px; }
+html #m-sparen .opb i { height: 16px; }
+
+/* Zwevend menu */
+@media (max-width: 1099px) {
+  nav { left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); padding: 5px; border: 1px solid var(--glasrand); border-radius: 24px; box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 14px 34px rgba(0,0,0,.5); }
+  html nav [data-deel] > a { border-radius: 19px; }
+  html nav [data-deel] > a.actief { background: rgba(255,255,255,.13); }
+  html main { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 1100px) {
+  html .module h1 { font-size: 42px; letter-spacing: -1.4px; }
+  html .module .kaart { padding: 24px; }
+  html .module .tegel { padding: 20px 24px; gap: 8px; }
+  html .module .tw, html .module .tegel.hoofd .tw { font-size: 34px; line-height: 1.1; }
+  html .module .tl { font-size: 13px; }
+  nav { top: 16px; left: 16px; bottom: 16px; width: 228px; padding: 24px 14px; border: 1px solid var(--glasrand); border-radius: 26px; box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 20px 50px rgba(0,0,0,.4); }
+  html nav { background: linear-gradient(160deg, rgba(255,255,255,.11), rgba(255,255,255,.035)); }
+  html nav [data-deel] > a { border-radius: 14px; min-height: 44px; }
+}
+
+html .module :is(.groot, .tw, .week-kol b) small { letter-spacing: 0; }
+html .vul .kaart { justify-content: flex-start; }
+html .vul .kaart > :last-child { margin-block: auto; }
