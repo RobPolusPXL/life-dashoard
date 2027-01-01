@@ -76,7 +76,7 @@ init((u) => {
 teken();
 
 // Proefindeling voor 34 inch: alleen met ?proef in het adres. Zonder verandert er niets.
-if (new URLSearchParams(location.search).has('proef')) import('../proef/scherm.js').then((m) => m.schikIn([document.getElementById('m-verbruik')]));
+if (new URLSearchParams(location.search).has('proef')) import('../proef/scherm.js').then((m) => m.schikIn([document.getElementById('m-verbruik'), document.getElementById('m-loon')]));
 
 if ('serviceWorker' in navigator && !DEMO) {
   // Nieuwe versie geïnstalleerd: één keer herladen zodat je meteen de nieuwste app ziet.

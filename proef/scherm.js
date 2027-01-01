@@ -2,8 +2,8 @@
 // Elk scherm is verdeeld in onderwerpen met een titel, van links (belangrijkst) naar rechts (details).
 // Alles wat bij een onderwerp hoort, staat in dat vak. Het geheel past in het venster, zonder scrollen.
 const BREED = matchMedia('(min-width: 1900px) and (min-aspect-ratio: 19/10)');
-const KOP = '.kop, .chips, .kop-getal';
-const OMHULSEL = '.indeling, .indeling .rij, .indeling .stapel';
+const KOP = '.kop, .chips, .kop-getal, .jaren';
+const OMHULSEL = '.raster, .indeling, .indeling .rij, .indeling .stapel';
 
 // [breedte, titel, kaart, kaart, [kaart, kaart naast elkaar], …]. '+' = krijgt de vrije hoogte.
 const JAAR = [1.5, 'Dit jaar en vroeger', '+maand', ['+jaren', '+jaar']];
@@ -14,10 +14,11 @@ const INDELING = {
   '#/verbruik/gas': [JAAR, DAG, [1, 'Buiten', '+temp']],
   '#/verbruik/water': [JAAR, DAG, [1, 'Lek, personen en kosten', 'lek', 'persoon', '+wkost']],
   '#/verbruik/kosten': [[1.5, 'Gekozen periode', '+kmaand', 'split'], [1, 'Over de jaren', '+kjaar'], [1, 'Afrekening en contract', 'prognose', 'vastvar', '.los']],
+  '#/loon': [[1.5, 'Loon per maand', '.tegels', '+Uitbetaald', 'Per maand'], [1.15, 'Waar het naartoe gaat', 'Waar gaat', 'Vergoedingen', '4/5'], [1, 'Maaltijd- en ecocheques', '+Maaltijd']],
 };
 const MELDING = ['lekalarm', 'herinnering', 'contractstatus']; // vragen ze aandacht, dan bovenaan
 
-const indelingVoor = (hash) => INDELING[hash];
+const indelingVoor = (hash) => INDELING[hash.startsWith('#/loon/jaar/') ? '#/loon' : hash];
 const kaartenVan = (el) => [...el.children].flatMap((k) => (k.matches(OMHULSEL) ? kaartenVan(k) : [k]));
 const titel = (k) => k.querySelector('h2')?.textContent.trim() ?? '';
 const is = (k, s) => (s[0] === '.' ? k.matches(s) || (k.children.length && !k.matches('.kaart') && !!k.querySelector(`:scope > ${s}`)) : k.dataset.id === s || (!k.dataset.id && titel(k).startsWith(s)));
@@ -47,7 +48,7 @@ function bouw(kolommen, kaarten) {
     if (kol.children.length > 1) uit.push(kol);
   }
   for (const k of over) uit.reduce((a, b) => (b.children.length < a.children.length ? b : a)).append(k); // niets verliezen
-  for (const kol of uit) if (!kol.querySelector(':scope > .vult')) kol.lastElementChild.classList.add('rek');
+  for (const kol of uit) if (!kol.querySelector(':scope > .vult') && !(titel(kol.lastElementChild) === 'Vergoedingen' && kol.children.length < 4)) kol.lastElementChild.classList.add('rek');
   return uit;
 }
 
@@ -107,7 +108,7 @@ function vul(vol) {
   const los = vol.classList.contains('losse');
   const volgt = VOLGERS.includes(location.hash) ? volgStroom(vol, hoog) : 0;
   if (!volgt) for (const k of vol.querySelectorAll('.vast')) { k.classList.remove('vast'); k.style.flexBasis = ''; }
-  let z = volgt || (vol.classList.contains('thuis') ? 1.9 : 1.4);
+  let z = volgt || (vol.classList.contains('thuis') ? 1.9 : location.hash.startsWith('#/loon') ? stroomMaat(hoog).z : 1.4);
   const min = 0.85;
   while (!volgt && z > min && !pasTe(vol, z, hoog)) z = Math.round((z - 0.05) * 100) / 100;
   if (!pasTe(vol, z, hoog) || los) { vol.style.height = ''; vol.style.minHeight = los ? '' : `${hoog / z}px`; } // dan liever scrollen dan onleesbaar klein
