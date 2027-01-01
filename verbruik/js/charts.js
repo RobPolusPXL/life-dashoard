@@ -50,7 +50,8 @@ function kolommen(n, breed, H, tekst, x0 = 0) {
   return s;
 }
 
-// Gestapelde staven: [{ label, kort, delen: [{ waarde, kleur, naam }] }]
+let clipNr = 0;
+// Gestapelde staven met afgeronde hoeken (de hele stapel als één staaf): [{ label, kort, delen: [{ waarde, kleur, naam }] }]
 export function gestapeld(kolommen_, fmt, label) {
   const kolommenLijst = kolommen_;
   const W = 350, H = 170, onder = 18, boven = 6;
@@ -61,13 +62,17 @@ export function gestapeld(kolommen_, fmt, label) {
   kolommenLijst.forEach((k, i) => {
     let y = H - onder;
     const x = i * breed + (breed - bw) / 2;
-    const tot = k.delen.reduce((a, d) => a + (d.waarde || 0), 0);
+    let delen = '';
     k.delen.forEach((d, j) => {
       if (!d.waarde) return;
       const h = (d.waarde / max) * (H - onder - boven);
       y -= h;
-      s += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, h - 1).toFixed(1)}" fill="${d.kleur}"${k.onvolledig ? ' fill-opacity="0.45"' : ''}></rect>`;
+      delen += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, h - 1).toFixed(1)}" fill="${d.kleur}"${k.onvolledig ? ' fill-opacity="0.45"' : ''}></rect>`;
     });
+    if (delen) {
+      const id = `staaf-${++clipNr}`;
+      s += `<clipPath id="${id}"><rect class="rond" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, H - onder - 1 - y).toFixed(1)}" rx="${Math.min(4, bw / 3).toFixed(1)}"></rect></clipPath><g clip-path="url(#${id})">${delen}</g>`;
+    }
     if (i % stap === 0) s += `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 4}" class="as">${esc(k.kort)}</text>`;
   });
   s += kolommen(kolommen_.length, breed, H, (i) => {

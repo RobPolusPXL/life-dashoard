@@ -157,6 +157,8 @@ details .lijst { margin-bottom: 10px; }
 .g-stapel { width: min(24px, 64%); display: flex; flex-direction: column; gap: 2px; }
 .g-stapel i { display: block; min-height: 1px; }
 .g-stapel i:first-child { border-radius: 4px 4px 0 0; }
+.g-stapel i:last-child { border-radius: 0 0 4px 4px; }
+.g-stapel i:only-child { border-radius: 4px; }
 .g-top { position: absolute; left: 0; right: 0; text-align: center; font-size: 10.5px; font-weight: 500; color: var(--zacht); padding-bottom: 4px; white-space: nowrap; }
 .g-as { display: flex; margin-left: 46px; margin-top: 6px; }
 .g-as span { flex: 1; text-align: center; font-size: 11px; color: var(--mute); }
