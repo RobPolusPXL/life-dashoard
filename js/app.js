@@ -2,6 +2,7 @@
 // Een onderdeel exporteert: gebruiker(u), toon(), samenvatting().
 import { init, login, DEMO } from './kern.js';
 import { verbergTip } from './tip.js';
+import { schikIn } from './breed.js';
 import * as overzicht from './overzicht.js';
 import * as verbruik from '../verbruik/js/app.js';
 import * as loon from '../loon/js/app.js';
@@ -61,6 +62,7 @@ init((u) => {
   teken();
 }).catch((err) => { fout = err.message; teken(); });
 teken();
+schikIn(Object.values(ONDERDELEN).map((o) => document.getElementById(o.el)));
 
 if ('serviceWorker' in navigator && !DEMO) {
   // Nieuwe versie geïnstalleerd: één keer herladen zodat je meteen de nieuwste app ziet.

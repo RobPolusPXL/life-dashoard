@@ -140,10 +140,7 @@ function overzicht() {
   ${herinneringKaart()}
   ${weekKaart()}
 
-  ${s || g ? `<section class="kaart" data-id="ringen">
-    <div class="kaart-kop"><h2>Dit jaar tegen vorig jaar</h2><span>t.e.m. ${datumKort((g || s).laatste)}</span></div>
-    <div class="ringen">${g ? ringBlok('Gas', g, 'm³', KLEUR.gas) : ''}${s ? ringBlok('Stroom', s, 'kWh', KLEUR.stroom) : ''}</div>
-  </section>` : ''}
+  ${ringenKaart(s, g)}
 
   ${k ? `<a class="kaart" data-id="kosten12" href="#/verbruik/kosten">
     <div class="kaart-kop"><h2>Kosten, laatste ${l12.length} maanden</h2><span>${maandLang(l12[0].maand)} – ${maandLang(l12.at(-1).maand)}</span></div>
@@ -224,6 +221,14 @@ function weekKaart() {
   if (!kol.length) return '';
   return `<section class="kaart" data-id="week"><div class="kaart-kop"><h2>Week tegen week</h2><span>${periode}</span></div>
     <div class="week-rij" style="--n:${kol.length}">${kol.join('')}</div></section>`;
+}
+
+function ringenKaart(s, g) {
+  if (!s && !g) return '';
+  return `<section class="kaart" data-id="ringen">
+    <div class="kaart-kop"><h2>Dit jaar tegen vorig jaar</h2><span>t.e.m. ${datumKort((g || s).laatste)}</span></div>
+    <div class="ringen">${g ? ringBlok('Gas', g, 'm³', KLEUR.gas) : ''}${s ? ringBlok('Stroom', s, 'kWh', KLEUR.stroom) : ''}</div>
+  </section>`;
 }
 
 function ringBlok(naam, y, eenheid, kleur) {
@@ -797,5 +802,6 @@ export function samenvatting() {
   if (!Object.keys(dagen).length) return { klaar: true, leeg: true };
   const l12 = laatste12(kostenPerMaand(dagen, pieken));
   const kaarten = [contractStatusKaart(), herinneringKaart()].filter((k) => k.includes('let-op'));
-  return { klaar: true, kosten: l12.map((k) => ({ maand: k.maand, bedrag: k.stroom.totaal + k.gas.totaal })), aandacht: kaarten.join('') };
+  return { klaar: true, kosten: l12.map((k) => ({ maand: k.maand, bedrag: k.stroom.totaal + k.gas.totaal })), aandacht: kaarten.join(''),
+    week: weekKaart(), ringen: ringenKaart(A.ytd(dagen, A.stroomKwh), A.ytd(dagen, A.gasM3)) };
 }

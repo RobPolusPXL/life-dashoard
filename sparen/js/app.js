@@ -123,11 +123,11 @@ function spaarweg() {
         ${kpi('Rente ontvangen', K.rente, eur(rente), `netto ${sinds}`)}
       </div>
     </div>
-    <h2 class="tussen">Per jaar</h2>
+    <div class="jaarblok"><h2 class="tussen">Per jaar</h2>
     <div class="jaarvakken" role="group" aria-label="Kies een jaar">${J.map((x) => `<button type="button" class="kaart" data-spaarjaar="${x.j}" aria-pressed="${x === y}">
       <span class="jr"><b>${x.j}</b><small class="${x.eind < x.begin ? 'min' : 'plus'}">${plus(x.eind - x.begin, 0)}</small></span>${vonk(x, top)}
-      <span class="r">Ingelegd<b>${plus(x.in, 0)}</b></span><span class="r">Opgenomen<b>${eur(x.uit, 0)}</b></span><span class="r">Eindsaldo<b>${eur(x.eind, 0)}</b></span></button>`).join('')}</div>
-    <section class="kaart"><div class="kaart-kop"><h2>Jaaroverzicht ${y.j}</h2></div>
+      <span class="r">Ingelegd<b>${plus(x.in, 0)}</b></span><span class="r">Opgenomen<b>${eur(x.uit, 0)}</b></span><span class="r">Eindsaldo<b>${eur(x.eind, 0)}</b></span></button>`).join('')}</div></div>
+    <section class="kaart jaaroverzicht"><div class="kaart-kop"><h2>Jaaroverzicht ${y.j}</h2></div>
       <div class="stappen5">${[['Beginsaldo', eur(y.begin), K.saldo], ['Ingelegd', plus(y.in), K.in], ['Opgenomen', eur(y.uit), K.uit], ['Rente netto', plus(y.rente), K.rente], ['Eindsaldo', eur(y.eind), K.saldo]].map(([n, v, k]) => `<div><span class="tl">${stip(k)}${n}</span><b>${v}</b></div>`).join('')}</div>
       <div class="twee"><div><h3>Saldo doorheen het jaar</h3>${trap(y.r, { van: `${y.j}-01-01`, tot: jaarGrens, begin: y.begin, eind: lopend ? null : `${y.j}-12-31`, hoogte: 190, label: `Saldo in ${y.j}: van ${eur(y.begin)} naar ${eur(y.eind)}`, as: jaarMaanden.map((ym, i) => [`${ym}-15`, MND[i]]) })}</div>
         <div><h3>Gestort en opgenomen per maand</h3>${opEnNeer(jaarMaanden.map((ym, i) => { const r = y.r.filter((x) => x.datum.startsWith(ym)); return { label: MND[i], kop: maandKort(ym), in: som(r, isIn), uit: som(r, isUit), rente: som(r, isRente) }; }))}</div></div>
@@ -202,5 +202,7 @@ export function samenvatting() {
   if (!state.lijst) return { klaar: !!state.fout, fout: state.fout };
   if (!state.lijst.length) return { klaar: true, leeg: true };
   const l = state.lijst.at(-1);
-  return { klaar: true, saldo: l.saldo, datum: lang(l.datum) };
+  const jaren = [...new Set(state.lijst.map((x) => x.datum.slice(0, 4)))], van = `${state.lijst[0].datum.slice(0, 7)}-01`;
+  const verloop = trap(state.lijst, { van, tot: `${+jaren.at(-1) + 1}-01-01`, hoogte: 230, label: `Saldo, nu ${eur(l.saldo)}`, as: jaren.filter((j) => `${j}-01-01` >= van).map((j) => [`${j}-01-01`, `jan ${j}`]) });
+  return { klaar: true, saldo: l.saldo, datum: lang(l.datum), verloop };
 }

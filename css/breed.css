@@ -1,0 +1,14 @@
+/* Brede schermen: zie js/breed.js. De kaarten zelf veranderen niet. */
+@media (max-width: 2299px) { .module .alleen-breed { display: none; } }
+@media (min-width: 1800px) {
+  main { max-width: none; margin: 0; padding: 28px 40px 32px 272px; box-sizing: border-box; }
+  .module { gap: 18px; }
+  .bovenrij { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; }
+  .kolommen { position: relative; }
+  .kolommen > * { position: absolute; margin: 0; }
+  .module .kolommen > .tegels { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; }
+  .kolommen [data-id="drukste"] .conclusies { grid-template-columns: minmax(0, 1fr); }
+  #m-sparen .jaarblok .tussen { display: none; }
+  .kolommen > .stapel { gap: 20px; }
+  .kolommen > .stapel > .kaart:last-child { flex: none; }
+}
