@@ -1,0 +1,20 @@
+/* Brede schermen (vanaf 1800 px, bv. 34 inch): de volle breedte gebruiken */
+@media (min-width: 1800px) {
+  main { max-width: none; margin: 0; padding: 40px 48px 64px 292px; box-sizing: border-box; }
+  nav { width: 244px; }
+  .module .raster { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .module .raster > * { grid-column: span var(--b); order: var(--o); }
+  .aandacht .conclusies { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  /* Verbruik: twee rijen kaarten naast elkaar */
+  .m-verbruik .indeling { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+  .m-verbruik .indeling > .rij:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+  /* Sparen: totaal links, per jaar rechts */
+  #m-sparen .naast { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: stretch; }
+  #m-sparen .held { grid-template-columns: none; grid-template-rows: 1fr auto; }
+  #m-sparen .held-zij { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #m-sparen .held .g-vlak { height: 410px !important; }
+  #m-sparen .jaarblok { align-content: stretch; grid-template-rows: auto 1fr; }
+  #m-sparen .jaarblok .tussen { display: none; }
+}

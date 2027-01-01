@@ -44,6 +44,7 @@ function teken() {
     return;
   }
   document.title = a ? `${ONDERDELEN[a].titel} · Mijn dashboard` : 'Mijn dashboard';
+  document.documentElement.dataset.deel = a || 'overzicht';
   menu(a, b);
   ONDERDELEN[a].mod.toon();
 }

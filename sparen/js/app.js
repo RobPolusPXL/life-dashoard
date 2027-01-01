@@ -112,7 +112,7 @@ function spaarweg() {
 
   return `<header class="kop"><h1>Onze spaarweg</h1>
       <p class="sub">${leeg ? `In ${maandVol(leeg.datum)} was de spaarrekening leeg. ` : ''}${elkeMaand ? `Sinds ${maandVol(start)} gaat er elke maand ${eur(vast[0].bedrag, 0)} naartoe.` : ''}</p></header>
-    <div class="held">
+    <div class="naast"><div class="held">
       <section class="kaart"><div class="tl">${stip(K.saldo)}Saldo op ${lang(l.datum)}</div><div class="saldo">${eur(l.saldo)}</div>
         ${vorig ? `<div class="groei"><b>${plus(l.saldo - vorig.eind)}</b> sinds eind ${vorig.j}</div>` : ''}
         ${legende([{ naam: 'Saldo', kleur: K.saldo }, { naam: 'Opname', kleur: K.uit }])}
@@ -123,7 +123,7 @@ function spaarweg() {
         ${kpi('Rente ontvangen', K.rente, eur(rente), `netto ${sinds}`)}
       </div>
     </div>
-    <h2 class="tussen">Per jaar</h2>
+    <div class="jaarblok"><h2 class="tussen">Per jaar</h2>
     <div class="jaarvakken" role="group" aria-label="Kies een jaar">${J.map((x) => `<button type="button" class="kaart" data-spaarjaar="${x.j}" aria-pressed="${x === y}">
       <span class="jr"><b>${x.j}</b><small class="${x.eind < x.begin ? 'min' : 'plus'}">${plus(x.eind - x.begin, 0)}</small></span>${vonk(x, top)}
       <span class="r">Ingelegd<b>${plus(x.in, 0)}</b></span><span class="r">Opgenomen<b>${eur(x.uit, 0)}</b></span><span class="r">Eindsaldo<b>${eur(x.eind, 0)}</b></span></button>`).join('')}</div>
@@ -132,7 +132,7 @@ function spaarweg() {
       <div class="twee"><div><h3>Saldo doorheen het jaar</h3>${trap(y.r, { van: `${y.j}-01-01`, tot: jaarGrens, begin: y.begin, eind: lopend ? null : `${y.j}-12-31`, hoogte: 190, label: `Saldo in ${y.j}: van ${eur(y.begin)} naar ${eur(y.eind)}`, as: jaarMaanden.map((ym, i) => [`${ym}-15`, MND[i]]) })}</div>
         <div><h3>Gestort en opgenomen per maand</h3>${opEnNeer(jaarMaanden.map((ym, i) => { const r = y.r.filter((x) => x.datum.startsWith(ym)); return { label: MND[i], kop: maandKort(ym), in: som(r, isIn), uit: som(r, isUit), rente: som(r, isRente) }; }))}</div></div>
       <details><summary><span>Verrichtingen van ${y.j}</span><b>${y.r.length}</b></summary><div class="scroll"><table class="tabel"><thead><tr><th>Datum</th><th>Soort</th><th>Bedrag</th><th>Saldo</th></tr></thead>
-        <tbody>${[...y.r].reverse().map((x) => `<tr><th>${x.datum.split('-').reverse().join('/')}</th><td>${esc(x.soort)}</td><td>${plus(x.bedrag)}</td><td>${eur(x.saldo)}</td></tr>`).join('')}</tbody></table></div></details></section>
+        <tbody>${[...y.r].reverse().map((x) => `<tr><th>${x.datum.split('-').reverse().join('/')}</th><td>${esc(x.soort)}</td><td>${plus(x.bedrag)}</td><td>${eur(x.saldo)}</td></tr>`).join('')}</tbody></table></div></details></section></div></div>
     <h2 class="tussen">De hele weg</h2>
     ${raster(
       mijl.length ? kaart('Mijlpalen', `<ul class="mijl">${mijl.map((m) => `<li><b>${eur(m.b, 0)}</b><span>${lang(m.x.datum)}</span><span>na ${na(m.x.datum)} maanden</span></li>`).join('')}</ul>`, { breed: true, sub: `voor het eerst boven dit bedrag, ${sinds}` }) : '',
@@ -202,5 +202,7 @@ export function samenvatting() {
   if (!state.lijst) return { klaar: !!state.fout, fout: state.fout };
   if (!state.lijst.length) return { klaar: true, leeg: true };
   const l = state.lijst.at(-1);
-  return { klaar: true, saldo: l.saldo, datum: lang(l.datum) };
+  const jaren = [...new Set(state.lijst.map((x) => x.datum.slice(0, 4)))], van = `${state.lijst[0].datum.slice(0, 7)}-01`;
+  const verloop = trap(state.lijst, { van, tot: `${+jaren.at(-1) + 1}-01-01`, hoogte: 220, label: `Saldo, nu ${eur(l.saldo)}`, as: jaren.filter((j) => `${j}-01-01` >= van).map((j) => [`${j}-01-01`, `jan ${j}`]) });
+  return { klaar: true, saldo: l.saldo, datum: lang(l.datum), verloop };
 }
