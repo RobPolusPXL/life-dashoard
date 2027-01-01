@@ -1,7 +1,7 @@
 /* PROEF, enkel met ?proef: zie scherm.js */
 @media (min-width: 1900px) and (min-aspect-ratio: 19/10) {
-  main:has(:is(#m-verbruik, #m-loon):not([hidden]) > .vol) { max-width: none; margin: 0; padding: 24px 24px 24px 290px; box-sizing: border-box; }
-  #m-verbruik, #m-loon:has(> .vol) { gap: 18px; }
+  main:has(:is(#m-verbruik, #m-loon, #m-sparen):not([hidden]) > .vol) { max-width: none; margin: 0; padding: 24px 24px 24px 290px; box-sizing: border-box; }
+  #m-verbruik, #m-loon:has(> .vol), #m-sparen:has(> .vol) { gap: 18px; }
   .bovenrij { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 36px; }
   .vol { display: flex; gap: 16px; align-items: stretch; }
   .vol .kol { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
@@ -38,7 +38,7 @@
   .vol [data-id="drukste"] .conclusies { grid-template-columns: minmax(0, 1fr); }
   .vol [data-id="jaren"] .ringen { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 16px; justify-content: stretch; }
   .vol .vv-rij { grid-template-columns: minmax(0, 1fr); }
-  body:has(:is(#m-verbruik, #m-loon):not([hidden]) > .vol) nav { zoom: 1.15; }
+  body:has(:is(#m-verbruik, #m-loon, #m-sparen):not([hidden]) > .vol) nav { zoom: 1.15; }
   .bovenrij { zoom: 1.2; }
   .vol { gap: 28px; }
   .vol .onderwerp { margin: 0 0 -4px; font: 600 17px 'Space Grotesk', Inter, sans-serif; color: var(--tekst); }
@@ -89,4 +89,20 @@
   #m-loon .vol .tabel:has(.chips) { line-height: 1.3; } #m-loon .vol .tabel:has(.chips) :is(th, td) { padding-top: 1px; padding-bottom: 1px; }
   #m-loon .vol .jaarkal { --c: 14px; } #m-loon .vol .kaart:has(> .jaarkal) { position: relative; gap: 6px; } #m-loon .vol .jaarkal ~ .noot { position: absolute; right: 16px; bottom: 14px; }
   #m-loon .vol .mk-rooster i { height: 11px; }
+
+  /* Sparen, zelfde maten */
+  #m-sparen .bovenrij { min-height: 72.84px; } #m-sparen .bovenrij .kop { display: flex; flex-direction: column-reverse; }
+  #m-sparen .vol .kaart { padding: 14px 16px; gap: 8px; }
+  #m-sparen .vol .held-zij { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } #m-sparen .vol .kpi { padding: 9px 12px; gap: 1px; } #m-sparen .vol .kpi .tw { font-size: 21px; } #m-sparen .vol .kpi .td { font-size: 11px; }
+  #m-sparen .vol .saldo { font-size: 30px; letter-spacing: -.5px; } #m-sparen .vol .g-leg { margin-bottom: 8px; }
+  #m-sparen .vol .heat { font-size: 11px; } #m-sparen .vol .heat .cel { height: 24px; border-radius: 6px; }
+  #m-sparen .vol .jaarvakken { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+  #m-sparen .vol :is(.g-vlak, .g-as) { margin-left: 54px; } #m-sparen .vol .jaarvakken button { padding: 10px 12px; }
+  #m-sparen .vol .jr b { font-size: 18px; } #m-sparen .vol .jr small { font-size: 11px; } #m-sparen .vol .jaarvakken svg { height: 34px; margin: 6px 0; } #m-sparen .vol .r { font-size: 11px; line-height: 1.6; }
+  #m-sparen .vol .stappen5 { padding: 8px 12px; gap: 10px; } #m-sparen .vol .stappen5 b { font-size: 14px; } #m-sparen .vol .stappen5 .tl { font-size: 11px; }
+  #m-sparen .vol .twee { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; } #m-sparen .vol h3 { margin: 0 0 6px; font-size: 12.5px; }
+  #m-sparen .vol .vult .g-vlak { flex-basis: 84px; min-height: 84px; }
+  #m-sparen .vol .mijl { gap: 10px; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); } #m-sparen .vol .mijl li { padding-top: 6px; } #m-sparen .vol .mijl b { font-size: 16px; } #m-sparen .vol .mijl span { font-size: 11px; }
+  #m-sparen .vol .opb { font-size: 12px; grid-template-columns: 74px minmax(0, 1fr) 84px; } #m-sparen .vol .opb i { height: 16px; }
+  #m-sparen .vol .noot { font-size: 11px; } #m-sparen .vol details summary { font-size: 12.5px; padding: 2px 0; } #m-sparen .vol .tabel { font-size: 12px; }
 }

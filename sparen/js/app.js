@@ -113,7 +113,7 @@ function spaarweg() {
   return `<header class="kop"><h1>Onze spaarweg</h1>
       <p class="sub">${leeg ? `In ${maandVol(leeg.datum)} was de spaarrekening leeg. ` : ''}${elkeMaand ? `Sinds ${maandVol(start)} gaat er elke maand ${eur(vast[0].bedrag, 0)} naartoe.` : ''}</p></header>
     <div class="held">
-      <section class="kaart"><div class="tl">${stip(K.saldo)}Saldo op ${lang(l.datum)}</div><div class="saldo">${eur(l.saldo)}</div>
+      <section class="kaart" data-id="saldo"><div class="tl">${stip(K.saldo)}Saldo op ${lang(l.datum)}</div><div class="saldo">${eur(l.saldo)}</div>
         ${vorig ? `<div class="groei"><b>${plus(l.saldo - vorig.eind)}</b> sinds eind ${vorig.j}</div>` : ''}
         ${legende([{ naam: 'Saldo', kleur: K.saldo }, { naam: 'Opname', kleur: K.uit }])}
         ${trap(lijst, { van: `${alle[0]}-01`, tot: `${+J.at(-1).j + 1}-01-01`, hoogte: 230, label: `Saldo van ${lang(lijst[0].datum)} tot ${lang(l.datum)}, nu ${eur(l.saldo)}`, as: jaren.filter((j) => `${j}-01` >= alle[0]).map((j) => [`${j}-01-01`, `jan ${j}`]) })}</section>
