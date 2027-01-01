@@ -9,9 +9,9 @@ import { leesStrava, zoekNamen } from './strava.js';
 import { esc, nf, duur, GROEP, groepVan, datum } from './basis.js';
 
 const $view = document.getElementById('m-sport');
-const state = { user: null, alle: [], weg: [], toonWeg: false, lijst: null, gewicht: {}, status: null, fout: null, jaar: null, groep: '', maat: 'km', blad: 0, details: new Map(), records: {}, namen: {}, hand: {}, uit: {}, melding: '', import: null, rec: { groep: '', jaar: '', maat: 'km' } };
+const state = { user: null, alle: [], weg: [], toonWeg: false, lijst: null, gewicht: {}, status: null, fout: null, jaar: null, groep: '', maat: 'km', blad: 0, details: new Map(), records: {}, strava: {}, namen: {}, hand: {}, uit: {}, melding: '', import: null, rec: { groep: '', jaar: '', maat: 'km' } };
 // Volgorde: wat je zelf aanpaste, dan Strava, dan Garmin (a.g)
-const geefNamen = () => { for (const a of state.alle) { a.g ??= a.n ?? ''; a.n = state.hand[a.id] ?? state.namen[a.id] ?? (a.g || undefined); } };
+const geefNamen = () => { for (const a of state.alle) { a.g ??= a.n ?? ''; a.n = state.hand[a.id] ?? state.strava[a.id] ?? state.namen[a.id] ?? (a.g || undefined); } };
 // Verwijderde activiteiten blijven in Firebase staan, maar tellen nergens mee. Zo komen ze 's nachts niet terug en kun je ze terugzetten.
 const zichtbaar = () => { const w = new Set(state.weg); state.lijst = state.alle.filter((a) => !w.has(a.id)); };
 const bewaarKeuzes = () => store.bewaarKeuzes(state.user, state);
@@ -176,7 +176,7 @@ export async function bewaarIngelezen() {
 export const toon = render;
 export const samenvatting = () => ({ klaar: !!state.lijst || !!state.fout, fout: state.fout, leeg: !state.lijst?.length });
 export async function gebruiker(u) {
-  Object.assign(state, { user: u, alle: [], weg: [], toonWeg: false, lijst: null, gewicht: {}, status: null, fout: null, details: new Map(), records: {}, namen: {}, hand: {}, uit: {}, melding: '', import: null });
+  Object.assign(state, { user: u, alle: [], weg: [], toonWeg: false, lijst: null, gewicht: {}, status: null, fout: null, details: new Map(), records: {}, strava: {}, namen: {}, hand: {}, uit: {}, melding: '', import: null });
   if (!u) return;
   try { const [d, k] = await Promise.all([store.laad(u), store.laadKeuzes(u)]); if (state.user === u) { Object.assign(state, d, { alle: d.lijst, weg: k.weg ?? [], namen: k.namen ?? {}, hand: k.hand ?? {}, uit: k.uit ?? {} }); geefNamen(); zichtbaar(); } }
   catch (e) { state.fout = `Sport laden mislukt: ${e.message}`; }

@@ -10,7 +10,9 @@ export async function laad(user) {
   const docs = {};
   if (user.demo) Object.assign(docs, (await demoLaden()).sport);
   else (await fb.f.getDocs(fb.f.collection(fb.db, 'users', user.uid, 'sport'))).forEach((d) => { docs[d.id] = d.data(); });
-  return { lijst: Object.entries(docs).filter(([k]) => k.startsWith('jaar-')).flatMap(([, d]) => d.lijst).sort((a, b) => (a.d < b.d ? -1 : 1)), gewicht: docs.gewicht?.dagen ?? {}, status: docs.status ?? null, records: JSON.parse(docs.records?.j ?? '{}') };
+  return { lijst: Object.entries(docs).filter(([k]) => k.startsWith('jaar-')).flatMap(([, d]) => d.lijst).sort((a, b) => (a.d < b.d ? -1 : 1)), gewicht: docs.gewicht?.dagen ?? {}, status: docs.status ?? null, records: JSON.parse(docs.records?.j ?? '{}'),
+    // Namen uit de API van Strava mogen hoogstens zeven dagen oud zijn; de taak vernieuwt ze elke nacht.
+    strava: docs.strava && Date.now() - docs.strava.t < 7 * 864e5 ? JSON.parse(docs.strava.j) : {} };
 }
 // Eigen keuzes, los van wat de taak ophaalt: users/{uid}/instellingen/sport
 // = { namen: uit Strava { id: naam }, hand: zelf aangepast { id: naam }, uit: telt niet mee { record: [id] }, weg: verwijderd uit het dashboard [id] }
