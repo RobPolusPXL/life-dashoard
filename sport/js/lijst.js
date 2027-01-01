@@ -19,12 +19,15 @@ const getal = (s) => { const v = parseFloat(String(s).replace(',', '.')); return
 
 export function gefilterd({ lijst, f }) {
   // Een los getal moet volledig kloppen: "1 mei" geeft niet ook 11 en 21 mei.
-  const woorden = plat(f.zoek).split(/\s+/).filter(Boolean).map((w) => (/^\d+$/.test(w) ? new RegExp(`(^|[^\\d])${w}([^\\d]|$)`) : w)), a0 = getal(f.kmvan), a1 = getal(f.kmtot);
+  // Een dag met zijn maand ("1 mei 2023") zoekt als één geheel in de datum.
+  let vraag = plat(f.zoek), datum = null;
+  vraag = vraag.replace(new RegExp(`(^|\\s)(\\d{1,2})\\s+(${MND.join('|')})(?:\\s+(\\d{4}))?(?=\\s|$)`), (_, s, d, m, j) => { datum = new RegExp(`(^|[^\\d])${+d} ${m} ${j ?? ''}`); return ' '; });
+  const woorden = vraag.split(/\s+/).filter(Boolean).map((w) => (/^\d+$/.test(w) ? new RegExp(`(^|[^\\d])${w}([^\\d]|$)`) : w)), a0 = getal(f.kmvan), a1 = getal(f.kmtot);
   const uit = lijst.filter((a) => {
     const d = a.d.slice(0, 10);
     return (!f.groep || groepVan(a) === f.groep) && (!f.jaar || d.startsWith(f.jaar)) && (!f.maand || d.slice(5, 7) === f.maand) && (f.dag === '' || weekdag(d) === +f.dag)
       && (!f.van || d >= f.van) && (!f.tot || d <= f.tot) && (a0 == null || (a.km ?? 0) >= a0) && (a1 == null || (a.km ?? 0) <= a1)
-      && woorden.every((w) => (w instanceof RegExp ? w.test(zoekTekst(a)) : zoekTekst(a).includes(w)));
+      && (!datum || datum.test(zoekTekst(a))) && woorden.every((w) => (w instanceof RegExp ? w.test(zoekTekst(a)) : zoekTekst(a).includes(w)));
   });
   const w = KOL[f.sorteer][1], r = f.op ? 1 : -1;
   return uit.sort((a, b) => { const x = w(a), y = w(b); return x < y ? -r : x > y ? r : a.d < b.d ? 1 : -1; });

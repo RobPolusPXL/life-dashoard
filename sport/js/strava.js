@@ -43,7 +43,7 @@ async function uitZip(f) {
 }
 export async function leesStrava(f) {
   const t = (await f.slice(0, 4).text()).startsWith('PK') ? await uitZip(f) : await f.text();
-  const uit = csv(t.replace(/^\uFEFF/, '')).slice(1).map((r) => ({ t: tijdstip(r[1] ?? ''), n: (r[2] ?? '').trim(), km: parseFloat((r[6] ?? '').replace(',', '.')) })).filter((x) => x.n && !Number.isNaN(x.t));
+  const uit = csv(t.replace(/^\uFEFF/, '')).slice(1).map((r) => ({ t: tijdstip(r[1] ?? ''), n: (r[2] ?? '').trim(), km: parseFloat((r[6] ?? '').replace(',', '.')), duur: parseFloat(r[5]) })).filter((x) => x.n && !Number.isNaN(x.t));
   if (!uit.length) throw new Error('Geen activiteiten gevonden in dit bestand.');
   return uit;
 }
@@ -54,17 +54,20 @@ const brussel = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Brussels', 
 export function zoekNamen(garmin, strava) {
   const g = garmin.map((a) => ({ a, t: Date.parse(`${a.d.replace(' ', 'T')}Z`) })).sort((x, y) => x.t - y.t), namen = {}, bezet = new Set();
   const eerste = (t) => { let l = 0, h = g.length; while (l < h) { const m = (l + h) >> 1; if (g[m].t < t) l = m + 1; else h = m; } return l; };
-  let gevonden = 0;
+  // Eerst alle mogelijke paren, dan van best naar minst goed toewijzen: bij dubbele opnames wint de best passende.
+  const paren = [];
   for (const s of strava) {
-    const thuis = Date.parse(`${brussel.format(s.t).replace(' ', 'T')}Z`); let beste = null;
+    const thuis = Date.parse(`${brussel.format(s.t).replace(' ', 'T')}Z`);
     for (let i = eerste(s.t - 12.1 * 36e5); i < g.length && g[i].t <= s.t + 14.1 * 36e5; i++) {
-      const { a, t } = g[i]; if (bezet.has(a.id)) continue;
-      const bijThuis = Math.abs(t - thuis) <= 12e4, rest = Math.abs(t - s.t) % 9e5, kwartier = Math.min(rest, 9e5 - rest) <= 2e4;
-      const zelfdeKm = a.km > 0.1 && s.km > 0.1 && Math.abs(a.km - s.km) <= Math.max(0.15, a.km * 0.03);
-      const punten = bijThuis ? (zelfdeKm ? 3 : 2) : kwartier && zelfdeKm ? 1 : 0;
-      if (punten && (!beste || punten > beste.punten)) beste = { a, punten };
+      const { a, t } = g[i], v = Math.abs(t - thuis), rest = Math.abs(t - s.t) % 9e5, dKm = Math.abs((a.km ?? 0) - (s.km || 0));
+      const zelfdeKm = a.km > 0.1 && s.km > 0.1 && dKm <= Math.max(0.15, a.km * 0.03), zelfdeDuur = s.duur > 0 && [a.t, a.e].some((x) => x > 0 && Math.abs(x - s.duur) <= 0.1 * s.duur);
+      // Zelfde start; anders een andere tijdzone met dezelfde afstand; anders twee opnames van hetzelfde moment (Zwift en je horloge)
+      const punten = v <= 12e4 ? (zelfdeKm ? 4 : 3) : zelfdeKm && Math.min(rest, 9e5 - rest) <= 2e4 ? 2 : v <= 6e5 && zelfdeDuur ? 1 : 0;
+      if (punten) paren.push({ punten, dKm, v, a, s });
     }
-    if (beste) { bezet.add(beste.a.id); gevonden++; namen[beste.a.id] = s.n; }
   }
+  paren.sort((x, y) => y.punten - x.punten || x.dKm - y.dKm || x.v - y.v);
+  const klaar = new Set(); let gevonden = 0;
+  for (const { a, s } of paren) if (!bezet.has(a.id) && !klaar.has(s)) { bezet.add(a.id); klaar.add(s); gevonden++; namen[a.id] = s.n; }
   return { namen, gevonden };
 }
