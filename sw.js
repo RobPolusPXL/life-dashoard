@@ -1,11 +1,12 @@
 // App-bestanden cachen zodat de app snel opent en offline start. Data komt uit Firestore (eigen offline cache).
-const VOOR = 'dashboard-', CACHE = `${VOOR}v11`;
+const VOOR = 'dashboard-', CACHE = `${VOOR}v12`;
 const BESTANDEN = ['./', 'index.html', 'manifest.webmanifest', 'firebase-config.js', 'icons/icon.svg',
-  ...['app', 'basis', 'verbruik', 'sparen'].map((f) => `css/${f}.css`),
+  ...['app', 'basis', 'verbruik', 'sparen', 'sport'].map((f) => `css/${f}.css`),
   ...['app', 'kern', 'tip', 'overzicht', 'gegevens', 'ui', 'charts'].map((f) => `js/${f}.js`),
   ...['app', 'berekeningen', 'charts', 'fluvius', 'indexen', 'kosten', 'plaats', 'store', 'tarieven', 'water'].map((f) => `verbruik/js/${f}.js`),
   ...['app', 'loonfiche', 'store', 'timestatement', 'werk'].map((f) => `loon/js/${f}.js`),
-  ...['app', 'lezen', 'store'].map((f) => `sparen/js/${f}.js`)];
+  ...['app', 'lezen', 'store'].map((f) => `sparen/js/${f}.js`),
+  ...['app', 'activiteit', 'basis', 'store'].map((f) => `sport/js/${f}.js`)];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(BESTANDEN.map((b) => new Request(b, { cache: 'reload' })))).then(() => self.skipWaiting()));

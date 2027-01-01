@@ -1,0 +1,117 @@
+// Sport: overzicht van alle activiteiten, en één activiteit in detail.
+import * as store from './store.js';
+import { gewijzigd } from '../../js/kern.js';
+import { kaart, raster, tegels } from '../../js/ui.js';
+import { kolommen, balken, lijn } from '../../js/charts.js';
+import { activiteit } from './activiteit.js';
+import { esc, nf, duur, GROEP, groepVan, datum } from './basis.js';
+
+const $view = document.getElementById('m-sport');
+const state = { user: null, lijst: null, gewicht: {}, status: null, fout: null, jaar: null, groep: '', maat: 'km', blad: 0, details: new Map() };
+const MND = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+const MND_VOL = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+const MAAT = {
+  km: { naam: 'Afstand', van: (a) => a.km ?? 0, fmt: (v) => `${nf(v, v < 100 ? 1 : 0)} km`, as: (v) => `${nf(v)} km` },
+  t: { naam: 'Tijd', van: (a) => (a.t ?? 0) / 3600, fmt: (v) => duur(v * 3600), as: (v) => `${nf(v)} u` },
+  h: { naam: 'Hoogtemeters', van: (a) => a.h ?? 0, fmt: (v) => `${nf(v)} m`, as: (v) => `${nf(v)} m` },
+};
+const som = (l, f) => l.reduce((a, x) => a + f(x), 0);
+const PER_BLAD = 10;
+
+function overzicht() {
+  const alle = state.lijst;
+  if (!alle.length) return `<section class="leeg"><h2>Nog geen sportgegevens</h2><p>Zodra de taak bij GitHub gelopen heeft, staan je activiteiten van Garmin hier.</p></section>`;
+  // Een toestel zonder ingestelde klok geeft een onmogelijk jaar; die tellen niet mee in de grafieken.
+  const goed = alle.filter((a) => +a.d.slice(0, 4) >= 2000), zonder = alle.length - goed.length;
+  const jaren = [...new Set(goed.map((a) => +a.d.slice(0, 4)))].sort();
+  const jaar = jaren.includes(state.jaar) ? state.jaar : jaren.at(-1), M = MAAT[state.maat];
+  const groepen = Object.keys(GROEP).filter((g) => goed.some((a) => groepVan(a) === g));
+  const f = goed.filter((a) => !state.groep || groepVan(a) === state.groep), J = (j) => f.filter((a) => a.d.startsWith(String(j)));
+  const y = J(jaar), lopend = jaar === new Date().getFullYear();
+  // Zelfde periode: tot en met de dag van vandaag als het jaar nog loopt, anders het hele jaar.
+  const tot = lopend ? new Intl.DateTimeFormat('sv-SE').format(new Date()).slice(5) : '12-31', tm = (l) => l.filter((a) => a.d.slice(5, 10) <= tot);
+  const vorig = tm(J(jaar - 1)), verschil = (fn, fmt) => (vorig.length ? `${fmt(som(vorig, fn))} in ${jaar - 1}${lopend ? ', zelfde periode' : ''}` : '');
+  const inBeeld = groepen.filter((g) => f.some((a) => groepVan(a) === g));
+  const reeksen = (delen) => inBeeld.map((g) => ({ naam: GROEP[g].naam, kleur: GROEP[g].kleur, waarden: delen.map((l) => som(l.filter((a) => groepVan(a) === g), M.van) || null) })).filter((r) => r.waarden.some((v) => v));
+  const maanden = MND.map((_, i) => y.filter((a) => +a.d.slice(5, 7) === i + 1)), perJaar = jaren.map(J);
+  const aantal = (l) => `${l.length} ${l.length === 1 ? 'activiteit' : 'activiteiten'}`;
+  const kort = (v) => (v ? (state.maat === 't' ? `${nf(v)}u` : v >= 10000 ? `${nf(v / 1000)}k` : nf(v)) : null);
+
+  const lijst = [...y].reverse(), bladen = Math.max(1, Math.ceil(lijst.length / PER_BLAD)), blad = Math.min(state.blad, bladen - 1);
+  const rijen = lijst.slice(blad * PER_BLAD, (blad + 1) * PER_BLAD);
+  const perSport = groepen.map((g) => ({ g, l: goed.filter((a) => a.d.startsWith(String(jaar)) && groepVan(a) === g) })).filter((x) => x.l.length).sort((a, b) => som(b.l, MAAT.t.van) - som(a.l, MAAT.t.van));
+
+  // Gewicht: gemiddelde per maand, vanaf de eerste weging
+  const g = Object.entries(state.gewicht).sort(([a], [b]) => (a < b ? -1 : 1));
+  let gew = '';
+  if (g.length > 1) {
+    const ym = []; for (let j = +g[0][0].slice(0, 4), m = +g[0][0].slice(5, 7), eind = g.at(-1)[0].slice(0, 7); ; m === 12 ? (j++, m = 1) : m++) { const s = `${j}-${String(m).padStart(2, '0')}`; if (s > eind) break; ym.push(s); }
+    const punten = ym.map((s) => { const w = g.filter(([d]) => d.startsWith(s)).map(([, v]) => v), v = w.length ? som(w, (x) => x) / w.length : null; const naam = `${MND_VOL[+s.slice(5) - 1]} ${s.slice(0, 4)}`; return { v, label: naam, tip: v == null ? `${naam}: niet gewogen` : `${naam}: ${nf(v, 1)} kg` }; });
+    // Maanden zonder weging overslaan, zodat de lijn doorloopt
+    const gewogen = punten.map((p, i) => ({ ...p, ym: ym[i] })).filter((p) => p.v != null), stap = Math.max(1, Math.ceil(gewogen.length / 7));
+    gew = `<div class="groot">${nf(g.at(-1)[1], 1)} kg<small>op ${datum(g.at(-1)[0])}</small></div>${gewogen.length > 1 ? lijn(gewogen, { fmt: (v) => `${nf(v, 1)} kg`, asFmt: (v) => nf(v, v % 1 ? 1 : 0), hoogte: 130, nul: false, asLabels: gewogen.map((p, i) => ({ i, label: `${MND[+p.ym.slice(5) - 1]} ${p.ym.slice(2, 4)}` })).filter((x) => x.i % stap === 0) }) : ''}`;
+  }
+  const knop = (attr, w, naam, aan) => `<button type="button" data-${attr}="${w}" class="${aan ? 'aan' : ''}" aria-pressed="${aan}">${naam}</button>`;
+
+  return `<header class="kop"><p class="sub">${state.status?.bijgewerkt ? `bijgewerkt op ${datum(state.status.bijgewerkt)}` : ''}${state.status?.over ? ` · nog ${state.status.over} activiteiten in detail op te halen` : ''}</p><h1>Sport ${jaar}</h1></header>
+    <div class="jaren" role="group" aria-label="Jaar">${jaren.map((j) => knop('jaar', j, j, j === jaar)).join('')}</div>
+    <div class="jaren" role="group" aria-label="Sport">${knop('groep', '', 'Alles', !state.groep)}${groepen.map((k) => knop('groep', k, GROEP[k].naam, state.groep === k)).join('')}</div>
+    <div class="jaren" role="group" aria-label="Wat">${Object.entries(MAAT).map(([k, m]) => knop('maat', k, m.naam, state.maat === k)).join('')}</div>
+    ${tegels([
+      { label: 'Afstand', waarde: MAAT.km.fmt(som(y, MAAT.km.van)), detail: verschil(MAAT.km.van, MAAT.km.fmt), kleur: '#338ced', hoofd: true },
+      { label: 'Tijd', waarde: MAAT.t.fmt(som(y, MAAT.t.van)), detail: verschil(MAAT.t.van, MAAT.t.fmt) },
+      { label: 'Hoogtemeters', waarde: MAAT.h.fmt(som(y, MAAT.h.van)), detail: verschil(MAAT.h.van, MAAT.h.fmt) },
+      { label: 'Activiteiten', waarde: nf(y.length), detail: vorig.length ? `${nf(vorig.length)} in ${jaar - 1}${lopend ? ', zelfde periode' : ''}` : '' },
+    ])}
+    ${raster(
+      kaart('Per maand', kolommen(MND, reeksen(maanden), { fmt: M.fmt, asFmt: M.as, tipKop: MND_VOL.map((m) => `${m} ${jaar}`), tipExtra: maanden.map(aantal), topLabel: maanden.map((l) => kort(som(l, M.van))) }), { breed: true, sub: M.naam.toLowerCase() }),
+      kaart(`${jaar} tegen vorige jaren`, balken([...jaren].reverse().slice(0, 10).map((j) => ({ label: String(j), gedimd: j !== jaar, waarden: { v: som(tm(J(j)), M.van) } })), [{ k: 'v', naam: `${M.naam}${lopend ? ' tot en met vandaag' : ' hele jaar'}`, kleur: state.groep ? GROEP[state.groep].kleur : '#338ced' }], { fmt: M.fmt })),
+      kaart('Per jaar', kolommen(jaren.map((j) => (innerWidth < 700 && jaren.length > 8 ? `'${String(j).slice(2)}` : String(j))), reeksen(perJaar), { fmt: M.fmt, asFmt: M.as, tipKop: jaren.map(String), tipExtra: perJaar.map(aantal), topLabel: jaren.length <= 12 ? perJaar.map((l) => kort(som(l, M.van))) : null }) + (zonder ? `<p class="noot">${zonder} ${zonder === 1 ? 'activiteit heeft' : 'activiteiten hebben'} geen juiste datum en ${zonder === 1 ? 'telt' : 'tellen'} hier niet mee.</p>` : ''), { sub: M.naam.toLowerCase() }),
+      kaart(`Activiteiten in ${jaar}`, `<div class="scroll"><table class="tabel act"><thead><tr><th>Datum</th><th>Naam</th><th>km</th><th>Tijd</th><th>km/u</th><th>bpm</th></tr></thead><tbody>${rijen.map((a) => `<tr data-href="#/sport/${a.id}"><th>${+a.d.slice(8, 10)} ${MND[+a.d.slice(5, 7) - 1]}</th><td><i class="stip" style="background:${GROEP[groepVan(a)].kleur}"></i><a href="#/sport/${a.id}">${esc(a.n ?? GROEP[groepVan(a)].naam)}</a></td><td>${a.km ? nf(a.km, 1) : ''}</td><td>${duur(a.t)}</td><td>${a.km && a.v ? nf(a.v, 1) : ''}</td><td>${a.hr ?? ''}</td></tr>`).join('')}</tbody></table></div>
+        ${bladen > 1 ? `<div class="bladeren"><button type="button" class="knop" data-blad="${blad - 1}"${blad ? '' : ' disabled'}>Nieuwer</button><span>${blad + 1} van ${bladen}</span><button type="button" class="knop" data-blad="${blad + 1}"${blad < bladen - 1 ? '' : ' disabled'}>Ouder</button></div>` : ''}`, { breed: true, sub: aantal(y) }),
+      kaart('Per sport', `<table class="lijst">${perSport.map(({ g: k, l }) => `<tr><th><i class="stip" style="background:${GROEP[k].kleur}"></i>${GROEP[k].naam}<small>${aantal(l)}</small></th><td>${som(l, MAAT.km.van) ? `${MAAT.km.fmt(som(l, MAAT.km.van))} · ` : ''}${MAAT.t.fmt(som(l, MAAT.t.van))}</td></tr>`).join('')}</table>`, { sub: String(jaar) }),
+      kaart('Gewicht', gew, { sub: 'gemiddelde per maand' }),
+    )}`;
+}
+
+async function toonActiviteit(id) {
+  const a = state.lijst.find((x) => String(x.id) === id);
+  if (!a) { $view.innerHTML = '<p class="noot">Deze activiteit bestaat niet. <a href="#/sport">Terug</a></p>'; return; }
+  if (!state.details.has(id)) {
+    $view.innerHTML = '<p class="laden">Laden…</p>';
+    try { state.details.set(id, await store.detail(state.user, id)); } catch (e) { $view.innerHTML = `<p class="laden">Laden mislukt: ${esc(e.message)}</p>`; return; }
+    if (location.hash !== `#/sport/${id}`) return;
+  }
+  activiteit($view, a, state.details.get(id));
+}
+
+function render() {
+  const m = location.hash.match(/^#\/sport(?:\/(\d+))?$/);
+  if (!m) return;
+  if (!state.lijst) { $view.innerHTML = `<p class="laden">${state.fout ? esc(state.fout) : 'Laden…'}</p>`; return; }
+  if (m[1]) toonActiviteit(m[1]); else {
+    $view.innerHTML = overzicht();
+    // Smal scherm: het gekozen jaar en de gekozen sport in beeld schuiven
+    $view.querySelectorAll('.jaren').forEach((r) => { const k = r.querySelector('.aan'); if (k) r.scrollLeft = k.offsetLeft - r.offsetLeft - (r.clientWidth - k.offsetWidth) / 2; });
+  }
+}
+$view.addEventListener('click', (e) => {
+  const t = e.target.closest('button'), rij = e.target.closest('[data-href]');
+  if (rij && !e.target.closest('a')) { location.hash = rij.dataset.href; return; }
+  if (!t || t.closest('.act-detail')) return;
+  const y = scrollY;
+  if (t.dataset.jaar) { state.jaar = +t.dataset.jaar; state.blad = 0; } else if (t.dataset.groep != null) { state.groep = t.dataset.groep; state.blad = 0; }
+  else if (t.dataset.maat) state.maat = t.dataset.maat; else if (t.dataset.blad) state.blad = +t.dataset.blad; else return;
+  render(); scrollTo(0, y);
+});
+
+// ---------- Voor de schil ----------
+export const toon = render;
+export const samenvatting = () => ({ klaar: !!state.lijst || !!state.fout, fout: state.fout, leeg: !state.lijst?.length });
+export async function gebruiker(u) {
+  Object.assign(state, { user: u, lijst: null, gewicht: {}, status: null, fout: null, details: new Map() });
+  if (!u) return;
+  try { const d = await store.laad(u); if (state.user === u) Object.assign(state, d); }
+  catch (e) { state.fout = `Sport laden mislukt: ${e.message}`; }
+  render(); gewijzigd();
+}

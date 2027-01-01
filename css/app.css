@@ -18,7 +18,7 @@ main .module a.tegel:hover { border-color: #3A414D; }
 .aandacht { display: flex; flex-direction: column; gap: 14px; }
 
 /* Menu: onderaan op gsm, zijbalk op computer */
-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: rgba(18,21,27,.72);
+nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: rgba(18,21,27,.72);
   -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); border-top: 1px solid var(--glasrand); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
 nav a { color: var(--mute); text-decoration: none; }
 nav [data-deel] > a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 48px; font-size: 11px; }
