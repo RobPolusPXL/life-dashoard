@@ -58,5 +58,3 @@ nav .sub-menu, nav .naam { display: none; }
 
 .tip { position: fixed; z-index: 20; pointer-events: none; background: #1C2129; border: 1px solid #343B48; color: var(--tekst); font-size: 12px; padding: 7px 10px; border-radius: 8px;
   box-shadow: 0 6px 20px rgba(0,0,0,.45); white-space: pre-line; line-height: 1.5; font-variant-numeric: tabular-nums; width: max-content; max-width: min(300px, calc(100vw - 16px)); }
-.vul { display: grid; min-width: 0; }
-.vul .kaart { justify-content: space-between; }

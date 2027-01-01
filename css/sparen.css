@@ -18,17 +18,16 @@
 @media (max-width: 699px) { #m-sparen .heat { grid-template-columns: 30px repeat(12, minmax(0, 1fr)); gap: 2px; font-size: 9.5px; } #m-sparen .heat .cel { height: 30px; border-radius: 5px; } #m-sparen .g-as span { font-size: 10px; } }
 
 /* Totaal: groot saldo met verloop, kerncijfers ernaast */
-#m-sparen .naast, #m-sparen .jaarblok { display: grid; gap: 14px; min-width: 0; align-content: start; }
 #m-sparen .held { display: grid; gap: 14px; }
 #m-sparen .held-zij { display: grid; gap: 14px; }
 #m-sparen .kpi { justify-content: center; gap: 4px; }
 #m-sparen .saldo { font: 600 clamp(36px, 5vw, 56px)/1.05 'Space Grotesk', sans-serif; letter-spacing: -1px; white-space: nowrap; }
 #m-sparen .groei { font-size: 13px; color: var(--mute); } #m-sparen .groei b { color: var(--ok); font-weight: 600; }
 #m-sparen .g-leg { margin-bottom: 14px; }
-:is(#m-sparen, #m-overzicht) .punt { position: absolute; width: 11px; height: 11px; margin: 0 0 -5.5px -5.5px; border-radius: 50%; border: 1.5px solid #fff; pointer-events: none; z-index: 1; }
-:is(#m-sparen, #m-overzicht) .punt.uit { background: #e5575a; } :is(#m-sparen, #m-overzicht) .punt.nu { background: #fff; border: 3px solid #338ced; }
-:is(#m-sparen, #m-overzicht) .vak { position: absolute; top: 0; bottom: 0; }
-:is(#m-sparen, #m-overzicht) .vak.actief::after { content: ''; position: absolute; top: 0; bottom: 0; left: var(--x); border-left: 1px solid #5B6472; }
+#m-sparen .punt { position: absolute; width: 11px; height: 11px; margin: 0 0 -5.5px -5.5px; border-radius: 50%; border: 1.5px solid #fff; pointer-events: none; z-index: 1; }
+#m-sparen .punt.uit { background: #e5575a; } #m-sparen .punt.nu { background: #fff; border: 3px solid #338ced; }
+#m-sparen .vak { position: absolute; top: 0; bottom: 0; }
+#m-sparen .vak.actief::after { content: ''; position: absolute; top: 0; bottom: 0; left: var(--x); border-left: 1px solid #5B6472; }
 #m-sparen .tussen { font: 600 22px 'Space Grotesk', Inter, sans-serif; margin: 10px 0 0; }
 #m-sparen h3 { margin: 0 0 14px; font-size: 14px; font-weight: 600; }
 
@@ -50,7 +49,6 @@
 @media (max-width: 699px) { #m-sparen .r { font-size: 12px; } #m-sparen .twee .g-as.vrij span:nth-child(even) { display: none; } }
 @media (min-width: 700px) { #m-sparen .held-zij { grid-template-columns: repeat(3, minmax(0, 1fr)); } #m-sparen .jaarvakken { grid-template-columns: repeat(4, minmax(0, 1fr)); } #m-sparen .stappen5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @media (min-width: 1100px) {
-  #m-sparen .naast, #m-sparen .jaarblok { gap: 20px; }
   #m-sparen .held { grid-template-columns: minmax(0, 2.5fr) minmax(0, 1fr); gap: 20px; } #m-sparen .held-zij { grid-template-columns: none; gap: 20px; }
   #m-sparen .jaarvakken { gap: 20px; } #m-sparen .jaarvakken button { padding: 18px; } #m-sparen .twee { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
 }

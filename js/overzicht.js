@@ -22,7 +22,6 @@ export function toon() {
   const som = (lijst, k) => lijst.reduce((a, x) => a + x[k], 0);
   // Alleen maanden waarvan zowel de energiekosten als het loon gekend zijn.
   const samen = kosten.filter((k) => l.perMaand?.[k.maand] > 0).map((k) => ({ maand: k.maand, energie: k.bedrag, loon: l.perMaand[k.maand] }));
-  const lm = Object.keys(l.perMaand || {}).sort().slice(-12);
   const energie = som(samen, 'energie'), uit = som(samen, 'loon');
 
   $view.innerHTML = `<header class="kop"><p class="sub">${nu}</p><h1>Overzicht</h1></header>
@@ -32,16 +31,11 @@ export function toon() {
       tegel('Energiekosten', ENERGIE, '#/verbruik/kosten', v, () => (kosten.length ? { waarde: eur0(som(kosten, 'bedrag')), detail: `laatste ${kosten.length} maanden` } : { waarde: '—', detail: 'geen kosten berekend' })),
     ])}
     ${v.aandacht ? `<div class="m-verbruik aandacht">${v.aandacht}</div>` : ''}
-    ${raster(
-      s.verloop ? kaart('Spaarsaldo', s.verloop, { breed: true, sub: '<a href="#/sparen">naar Sparen</a>' }) : '',
-      lm.length ? kaart('Uitbetaald loon per maand', kolommen(lm.map((m) => MND[+m.slice(5) - 1]), [{ naam: 'Uitbetaald', kleur: KLEUR.netto, waarden: lm.map((m) => l.perMaand[m]) }],
-        { fmt: eur, asFmt: eur0, hoogte: 220, legendeTonen: false, tipKop: lm.map(maand) }), { breed: true, sub: '<a href="#/loon">naar Loon</a>' }) : '',
-      samen.length ? kaart('Energie tegenover je loon', `<div class="groot">${nf(1).format(energie / uit * 100)}%<small>van je loon ging naar stroom en gas</small></div>
+    ${samen.length ? raster(
+      kaart('Energie tegenover je loon', `<div class="groot">${nf(1).format(energie / uit * 100)}%<small>van je loon ging naar stroom en gas</small></div>
         ${verdeelbalk([{ naam: 'Stroom en gas', v: energie, kleur: ENERGIE }, { naam: 'Rest van je loon', v: uit - energie, kleur: KLEUR.eigen }], { fmt: eur0 })}
-        <p class="noot">${samen.length} maanden waarvan beide gekend zijn (${maand(samen[0].maand)} – ${maand(samen.at(-1).maand)}). Loon = wat bpost uitbetaalde, zonder cheques en RVA.</p>`) : '',
-      samen.length ? kaart('Energiekosten per maand', kolommen(samen.map((x) => MND[+x.maand.slice(5) - 1]), [{ naam: 'Stroom en gas', kleur: ENERGIE, waarden: samen.map((x) => x.energie) }],
-        { fmt: eur, asFmt: eur0, legendeTonen: false, tipKop: samen.map((x) => maand(x.maand)), tipExtra: samen.map((x) => `${nf(1).format(x.energie / x.loon * 100)}% van je loon (${eur(x.loon)})`) })) : '',
-      v.ringen ? `<div class="m-verbruik vul">${v.ringen}</div>` : '',
-      v.week ? `<div class="m-verbruik vul">${v.week}</div>` : '',
-    )}`;
+        <p class="noot">${samen.length} maanden waarvan beide gekend zijn (${maand(samen[0].maand)} – ${maand(samen.at(-1).maand)}). Loon = wat bpost uitbetaalde, zonder cheques en RVA.</p>`),
+      kaart('Energiekosten per maand', kolommen(samen.map((x) => MND[+x.maand.slice(5) - 1]), [{ naam: 'Stroom en gas', kleur: ENERGIE, waarden: samen.map((x) => x.energie) }],
+        { fmt: eur, asFmt: eur0, legendeTonen: false, tipKop: samen.map((x) => maand(x.maand)), tipExtra: samen.map((x) => `${nf(1).format(x.energie / x.loon * 100)}% van je loon (${eur(x.loon)})`) })),
+    ) : ''}`;
 }
