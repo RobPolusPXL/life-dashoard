@@ -3,15 +3,17 @@
 import { init, login, DEMO } from './kern.js';
 import { verbergTip } from './tip.js';
 import * as overzicht from './overzicht.js';
+import * as gegevens from './gegevens.js';
 import * as verbruik from '../verbruik/js/app.js';
 import * as loon from '../loon/js/app.js';
 import * as sparen from '../sparen/js/app.js';
 
 const ONDERDELEN = {
   '': { mod: overzicht, el: 'm-overzicht', titel: 'Overzicht', sub: [] },
-  verbruik: { mod: verbruik, el: 'm-verbruik', titel: 'Verbruik', sub: [['', 'Thuis'], ['stroom', 'Stroom'], ['gas', 'Gas'], ['water', 'Water'], ['kosten', 'Kosten'], ['import', 'Gegevens']] },
-  loon: { mod: loon, el: 'm-loon', titel: 'Loon', sub: [['', 'Per maand'], ['jaren', 'Jaren'], ['werk', 'Werk'], ['gegevens', 'Gegevens']] },
-  sparen: { mod: sparen, el: 'm-sparen', titel: 'Sparen', sub: [['', 'Spaarweg'], ['gegevens', 'Gegevens']] },
+  verbruik: { mod: verbruik, el: 'm-verbruik', titel: 'Verbruik', sub: [['', 'Thuis'], ['stroom', 'Stroom'], ['gas', 'Gas'], ['water', 'Water'], ['kosten', 'Kosten']] },
+  loon: { mod: loon, el: 'm-loon', titel: 'Loon', sub: [['', 'Per maand'], ['jaren', 'Jaren'], ['werk', 'Werk']] },
+  sparen: { mod: sparen, el: 'm-sparen', titel: 'Sparen', sub: [] },
+  gegevens: { mod: gegevens, el: 'm-gegevens', titel: 'Gegevens', sub: [['#/gegevens', 'Inladen'], ['#/verbruik/import', 'Verbruik'], ['#/loon/gegevens', 'Loon'], ['#/sparen/gegevens', 'Sparen']] },
 };
 const $nav = document.querySelector('nav'), $sub = document.getElementById('subnav'), $login = document.getElementById('login');
 let user = null, gestart = false, fout = null;
@@ -20,8 +22,10 @@ const deel = () => { const [, a = '', b = ''] = location.hash.replace(/^#/, '').
 
 function menu(a, b) {
   // Schermen zonder eigen menupunt (een fiche, een jaar) horen bij het eerste punt.
-  const sub = ONDERDELEN[a].sub, actiefSub = sub.some(([s]) => s === b) ? b : '';
-  const links = sub.map(([s, naam]) => `<a href="#/${a}${s ? `/${s}` : ''}"${s === actiefSub ? ' class="actief" aria-current="page"' : ''}>${naam}</a>`).join('');
+  // De gegevens van elk onderdeel staan samen onder Gegevens.
+  if (ONDERDELEN.gegevens.sub.some(([s]) => s === location.hash)) a = 'gegevens';
+  const sub = ONDERDELEN[a].sub, eigen = a === 'gegevens', actiefSub = eigen ? (sub.some(([s]) => s === location.hash) ? location.hash : '#/gegevens') : sub.some(([s]) => s === b) ? b : '';
+  const links = sub.map(([s, naam]) => `<a href="${eigen ? s : `#/${a}${s ? `/${s}` : ''}`}"${s === actiefSub ? ' class="actief" aria-current="page"' : ''}>${naam}</a>`).join('');
   document.querySelectorAll('nav [data-deel]').forEach((g) => {
     const aan = g.dataset.deel === a;
     g.querySelector('a').classList.toggle('actief', aan);
@@ -57,7 +61,7 @@ document.addEventListener('gegevens', () => { if (user && deel()[0] === '') over
 
 init((u) => {
   user = u; gestart = true;
-  for (const m of [verbruik, loon, sparen]) m.gebruiker(u);
+  for (const m of [verbruik, loon, sparen, gegevens]) m.gebruiker(u);
   teken();
 }).catch((err) => { fout = err.message; teken(); });
 teken();

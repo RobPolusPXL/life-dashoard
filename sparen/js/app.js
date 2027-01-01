@@ -76,7 +76,7 @@ function vonk(j, top) {
 
 function spaarweg() {
   const lijst = state.lijst;
-  if (!lijst.length) return `<section class="leeg"><h2>Nog geen spaargegevens</h2><p>Laad de verrichtingen van je spaarrekening in (CSV).</p><a class="knop primair" href="#/sparen/gegevens">Gegevens inladen</a></section>`;
+  if (!lijst.length) return `<section class="leeg"><h2>Nog geen spaargegevens</h2><p>Laad de verrichtingen van je spaarrekening in (CSV).</p><a class="knop primair" href="#/gegevens">Gegevens inladen</a></section>`;
   const nu = periode(lijst), l = lijst.at(-1), start = nu[0]?.datum;
   const sinds = start ? `sinds ${maandKort(start)}` : '';
   const gestort = som(nu, isIn), uit = -som(nu, isUit), rente = som(nu, isRente);
@@ -144,16 +144,12 @@ function spaarweg() {
 }
 
 function gegevens() {
-  const i = state.import, l = state.lijst;
-  return `<header class="kop"><p class="sub">Sparen</p><h1>Gegevens</h1></header>
+  const l = state.lijst;
+  return `<header class="kop"><p class="sub">Sparen</p><h1>Gegevens Sparen</h1></header>
     ${raster(
-      kaart('Verrichtingen inladen', `<p class="uitleg">Een CSV van je spaarrekening met de kolommen datum, bedrag en saldo. Wat er al staat, komt er niet dubbel in. Rekeningnummers, namen en omschrijvingen worden niet bewaard.</p>
-        <label class="knop primair">CSV kiezen<input id="spaarbestand" type="file" accept=".csv,text/csv" hidden></label>
-        ${i ? `<ul class="import"><li${i.fout ? ' class="slecht"' : ''}><span>${esc(i.naam)}</span>${i.fout ? `<small>${esc(i.fout)}</small>` : `<span>${i.nieuw} nieuwe van ${i.gelezen} verrichtingen</span>${i.breuken.length ? `<small class="slecht">Het saldo sluit niet aan op ${i.breuken.slice(0, 5).map(lang).join(', ')}. Er ontbreken verrichtingen.</small>` : ''}`}</li></ul>
-          ${i.nieuw ? '<button type="button" class="knop primair" id="spaaropslaan">Opslaan</button>' : ''}` : ''}
-        ${state.melding ? `<p class="melding">${esc(state.melding)}</p>` : ''}`),
       kaart('Opgeslagen', `<p class="uitleg">${l.length ? `${l.length} verrichtingen, ${lang(l[0].datum)} – ${lang(l.at(-1).datum)}.` : 'Nog niets opgeslagen.'}</p>
-        ${l.length ? '<button type="button" class="knop" id="spaarwissen">Spaargegevens verwijderen</button>' : ''}`),
+        ${l.length ? '<button type="button" class="knop" id="spaarwissen">Spaargegevens verwijderen</button>' : ''}
+        ${state.melding ? `<p class="melding">${esc(state.melding)}</p>` : ''}`),
     )}`;
 }
 
@@ -167,26 +163,37 @@ $view.addEventListener('click', async (e) => {
   const t = e.target.closest('button');
   if (!t) return;
   if (t.dataset.spaarjaar) { const y = scrollY; state.jaar = t.dataset.spaarjaar; render(); scrollTo(0, y); }
-  else if (t.id === 'spaaropslaan') {
-    t.disabled = true;
-    try { await store.bewaar(state.user, state.import.lijst); state.lijst = state.import.lijst; state.melding = `${state.import.nieuw} verrichtingen opgeslagen.`; state.import = null; gewijzigd(); }
-    catch (err) { state.melding = 'Opslaan mislukt: ' + err.message; }
-    render();
-  } else if (t.id === 'spaarwissen') {
+  else if (t.id === 'spaarwissen') {
     if (!window.confirm('Al je spaargegevens in deze app worden definitief verwijderd. Doorgaan?')) return;
     try { await store.verwijder(state.user); state.lijst = []; state.melding = 'Verwijderd.'; gewijzigd(); }
     catch (err) { state.melding = 'Verwijderen mislukt: ' + err.message; }
     render();
   }
 });
-$view.addEventListener('change', async (e) => {
-  if (e.target.id !== 'spaarbestand' || !e.target.files[0]) return;
-  const f = e.target.files[0];
-  state.melding = null;
-  try { const n = leesCsv(await f.text()); state.import = { naam: f.name, gelezen: n.length, ...voegSamen(state.lijst, n) }; }
-  catch (err) { state.import = { naam: f.name, fout: err.message }; }
-  render();
-});
+// ---------- Inladen (centrale pagina Gegevens) ----------
+export const herkent = (tekst) => { const k = tekst.slice(0, 2000).split(/\r?\n/)[0]; return /datum/i.test(k) && /bedrag/i.test(k) && /saldo/i.test(k); };
+export async function inlezen(bestanden) {
+  // Meerdere bestanden na elkaar samenvoegen; wat er al staat, komt er niet dubbel in.
+  let lijst = state.lijst, nieuw = 0;
+  const uit = [];
+  for (const f of bestanden) {
+    try {
+      const gelezen = leesCsv(await f.text()), r = voegSamen(lijst, gelezen);
+      lijst = r.lijst; nieuw += r.nieuw;
+      uit.push({ naam: f.name, soort: 'Sparen', ok: r.nieuw > 0, uitleg: `${r.nieuw} nieuwe van ${gelezen.length} ${gelezen.length === 1 ? 'verrichting' : 'verrichtingen'}`,
+        let_op: r.breuken.length ? `Het saldo sluit niet aan op ${r.breuken.slice(0, 5).map(lang).join(', ')}. Er ontbreken verrichtingen.` : '' });
+    } catch (err) { uit.push({ naam: f.name, fout: err.message }); }
+  }
+  state.import = nieuw ? { lijst, nieuw } : null;
+  return uit;
+}
+export async function bewaarIngelezen() {
+  if (!state.import) return null;
+  const { lijst, nieuw } = state.import;
+  await store.bewaar(state.user, lijst);
+  state.lijst = lijst; state.import = null; gewijzigd();
+  return `Sparen: ${nieuw} ${nieuw === 1 ? 'verrichting' : 'verrichtingen'} opgeslagen.`;
+}
 
 // ---------- Voor de schil ----------
 export const toon = () => render();

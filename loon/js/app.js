@@ -359,24 +359,13 @@ function ficheScherm(id) {
 
 // ---------- Gegevens ----------
 function gegevensScherm() {
-  const ok = state.imports.filter((x) => x.fiche || (x.werk && !x.ouder));
-  const lijstImport = state.imports.length ? `<ul class="import">${state.imports.map((x) => x.fiche
-      ? `<li><span>${maandVol(x.fiche.maand)}</span><span>Loonfiche</span><span>${eur(uitbetaald(x.fiche))}</span>${x.bestaat ? '<small>vervangt bestaande</small>' : ''}${x.fiche.controles.length ? `<small class="slecht">totalen kloppen niet: ${esc(x.fiche.controles.join('; '))}</small>` : ''}</li>`
-      : x.werk
-        ? `<li${x.ouder ? ' class="ouder"' : ''}><span>${maandVol(x.werk.maand)}</span><span>Time statement</span><span>situatie ${x.werk.situatie.split('-').reverse().join('/')}</span><span>${x.werk.dagen.filter((d) => d.gepresteerd > 0).length} dagen</span>${x.ouder ? '<small>overgeslagen: er is een recentere versie van deze maand</small>' : x.bestaat ? '<small>vervangt bestaande</small>' : ''}${x.werk.controles.length ? `<small class="slecht">totalen kloppen niet: ${esc(x.werk.controles.join('; '))}</small>` : ''}</li>`
-        : `<li class="slecht"><span>${esc(x.naam)}</span><small>${esc(x.fout)}</small></li>`).join('')}</ul>
-      ${ok.length ? `<button type="button" class="knop primair" id="opslaan"${state.bezig ? ' disabled' : ''}>${ok.length} ${ok.length === 1 ? 'bestand' : 'bestanden'} opslaan</button>` : ''}` : '';
   return `
-    <header class="kop"><p class="sub">Aangemeld als ${esc(state.user.email || state.user.displayName)}</p><h1>Gegevens</h1></header>
+    <header class="kop"><p class="sub">Aangemeld als ${esc(state.user.email || state.user.displayName)}</p><h1>Gegevens Loon</h1></header>
     ${tegels([
       { label: 'Loonfiches', waarde: String(state.fiches.length), detail: state.fiches.length ? `${state.fiches.reduce((a, f) => (f.maand < a ? f.maand : a), '9999').slice(0, 4)} – ${state.fiches.reduce((a, f) => (f.maand > a ? f.maand : a), '0').slice(0, 4)}` : '', kleur: KLEUR.netto },
       { label: 'Time statements', waarde: String(state.werk.length), detail: state.werk.length ? `${state.werk.reduce((a, w) => (w.maand < a ? w.maand : a), '9999').slice(0, 4)} – ${state.werk.reduce((a, w) => (w.maand > a ? w.maand : a), '0').slice(0, 4)}` : '', kleur: KLEUR.verg },
     ])}
     ${raster(
-      kaart('PDF\'s inlezen', `<p class="uitleg">Loonfiches, weddefiches en time statements uit bpost4me, door elkaar (ook oude fiches met de extensie .JPG). Ze worden in je browser gelezen; de PDF zelf wordt niet opgeslagen.
-        Rijksregisternummer, IBAN, stamnummer en adres worden overgeslagen. Een bestand dat je opnieuw inleest, overschrijft de vorige versie.</p>
-        <label class="knop primair">PDF's kiezen<input id="bestanden" type="file" accept="application/pdf,.pdf,.jpg,.jpeg,image/jpeg" multiple hidden></label>
-        ${lijstImport}${state.melding ? `<p class="melding">${esc(state.melding)}</p>` : ''}`, { breed: true }),
       kaart('RVA-uitkering', `<p class="uitleg">Het bedrag dat de RVA je per maand stort voor je loopbaanonderbreking. Alleen ingeven als het verandert; een maand met een afwijkend bedrag geef je in als periode van één maand.</p>
         ${(state.rva || []).length ? `<ul class="import">${state.rva.map((p, i) => `<li><span>${maandKort(p.van)}${p.tot !== p.van ? ` – ${p.tot ? maandKort(p.tot) : 'nu'}` : ''}</span><span>${eur(p.bedrag)} per maand</span><button type="button" class="link" data-wisrva="${i}">verwijderen</button></li>`).join('')}</ul>` : ''}
         <form id="rva" class="correctie">
@@ -393,7 +382,7 @@ function gegevensScherm() {
 }
 
 function leeg() {
-  return `<section class="leeg"><h2>Nog geen loonfiches</h2><p>Lees je loonfiches uit bpost4me in om je overzicht te zien.</p><a class="knop primair" href="#/loon/gegevens">Loonfiches inlezen</a></section>`;
+  return `<section class="leeg"><h2>Nog geen loonfiches</h2><p>Lees je loonfiches uit bpost4me in om je overzicht te zien.</p><a class="knop primair" href="#/gegevens">Loonfiches inlezen</a></section>`;
 }
 
 // ---------- Render ----------
@@ -443,18 +432,7 @@ $view.addEventListener('click', async (e) => {
   }
   if (t.id === 'afmelden') await store.logout();
   else if (t.id === 'export') exporteer();
-  else if (t.id === 'opslaan') {
-    state.bezig = true; render();
-    try {
-      const items = state.imports.filter((x) => x.fiche || (x.werk && !x.ouder)).map((x) => (x.fiche
-        ? { col: 'loonfiches', id: store.ficheId(x.fiche), data: x.fiche }
-        : { col: 'werk', id: x.werk.maand, data: x.werk }));
-      const n = await store.bewaar(state.user, items);
-      state.imports = []; state.melding = `${n} ${n === 1 ? 'bestand' : 'bestanden'} opgeslagen.`;
-      await laad();
-    } catch (err) { state.melding = 'Opslaan mislukt: ' + err.message; }
-    state.bezig = false; render();
-  } else if (t.dataset.wis) { state.wis = t.dataset.wis; render(); }
+  else if (t.dataset.wis) { state.wis = t.dataset.wis; render(); }
   else if (t.hasAttribute('data-wis-nee')) { state.wis = null; state.wisWerk = null; render(); }
   else if (t.dataset.wisrva != null) {
     const lijst = (state.rva || []).filter((_, i) => i !== +t.dataset.wisrva);
@@ -498,10 +476,8 @@ $view.addEventListener('submit', async (e) => {
   catch (err) { state.fout = 'Correctie opslaan mislukt: ' + err.message; render(); }
 });
 
-$view.addEventListener('change', async (e) => {
-  if (e.target.id !== 'bestanden') return;
-  const bestanden = [...e.target.files];
-  state.melding = 'Lezen…'; state.imports = []; render();
+// ---------- Inladen (centrale pagina Gegevens) ----------
+export async function inlezen(bestanden) {
   const bestaand = new Set(state.fiches.map((f) => f.id));
   const bestaandWerk = new Set(state.werk.map((w) => w.id));
   state.imports = [];
@@ -533,8 +509,24 @@ $view.addEventListener('change', async (e) => {
   }
   const sleutel = (x) => (x.fiche ? `${x.fiche.maand}a` : x.werk ? `${x.werk.maand}b${x.werk.situatie}` : '');
   state.imports.sort((a, b) => sleutel(a).localeCompare(sleutel(b)));
-  state.melding = null; render();
-});
+  return state.imports.map((x) => {
+    if (x.fout) return { naam: x.naam, fout: x.fout };
+    const d = x.fiche || x.werk, let_op = d.controles.length ? `Totalen kloppen niet: ${d.controles.join('; ')}` : '';
+    if (x.ouder) return { naam: x.naam, soort: 'Time statement', uitleg: `${maandVol(d.maand)}, overgeslagen: er is een recentere versie van deze maand`, let_op };
+    return { naam: x.naam, ok: true, let_op, soort: x.fiche ? 'Loonfiche' : 'Time statement',
+      uitleg: `${maandVol(d.maand)}, ${x.fiche ? eur(uitbetaald(d)) : `${d.dagen.filter((y) => y.gepresteerd > 0).length} dagen gewerkt`}${x.bestaat ? ', vervangt de vorige versie' : ''}` };
+  });
+}
+export async function bewaarIngelezen() {
+  const items = state.imports.filter((x) => x.fiche || (x.werk && !x.ouder)).map((x) => (x.fiche
+    ? { col: 'loonfiches', id: store.ficheId(x.fiche), data: x.fiche }
+    : { col: 'werk', id: x.werk.maand, data: x.werk }));
+  if (!items.length) return null;
+  const n = await store.bewaar(state.user, items);
+  state.imports = [];
+  await laad();
+  return `Loon: ${n} ${n === 1 ? 'bestand' : 'bestanden'} opgeslagen.`;
+}
 
 // ---------- Voor de schil ----------
 export function toon() { state.wis = null; state.wisWerk = null; render(); }

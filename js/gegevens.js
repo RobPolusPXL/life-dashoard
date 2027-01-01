@@ -1,0 +1,79 @@
+// Gegevens: één plaats om alle bestanden in te laden. De app herkent zelf waar elk bestand bij hoort.
+import { kaart } from './ui.js';
+import * as verbruik from '../verbruik/js/app.js';
+import * as loon from '../loon/js/app.js';
+import * as sparen from '../sparen/js/app.js';
+import { isWater } from '../verbruik/js/water.js';
+
+const $view = document.getElementById('m-gegevens');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const state = { lijst: [], bezig: '', melding: [] };
+const DELEN = [[verbruik, 'Verbruik'], [loon, 'Loon'], [sparen, 'Sparen']];
+
+// Kijkt naar de inhoud, niet naar de naam: een PDF is van bpost, een CSV herken je aan de kolommen.
+async function hoortBij(f) {
+  const begin = await f.slice(0, 4096).text();
+  if (begin.startsWith('%PDF-')) return loon;
+  const kop = begin.replace(/^\uFEFF/, '').split(/\r?\n/)[0];
+  if (isWater(begin) || (/Van \(datum\)/.test(kop) && /Register/.test(kop))) return verbruik;
+  if (sparen.herkent(begin)) return sparen;
+  return null;
+}
+
+async function lees(bestanden) {
+  if (!bestanden.length || state.bezig) return;
+  Object.assign(state, { lijst: [], melding: [], bezig: 'Bestanden lezen…' }); toon();
+  const per = new Map(DELEN.map(([m]) => [m, []])), onbekend = [];
+  for (const f of bestanden) { const m = await hoortBij(f).catch(() => null); if (m) per.get(m).push(f); else onbekend.push(f); }
+  const uit = [];
+  for (const [m, naam] of DELEN) {
+    const fs = per.get(m), s = m.samenvatting();
+    // Ook zonder bestanden oproepen, zodat een vorige keuze die niet opgeslagen is, vervalt.
+    if (fs.length && (!s.klaar || s.fout)) uit.push(...fs.map((f) => ({ naam: f.name, fout: `De gegevens van ${naam} zijn nog niet geladen. Probeer het opnieuw.` })));
+    else if (s.klaar && !s.fout) uit.push(...await m.inlezen(fs));
+  }
+  uit.push(...onbekend.map((f) => ({ naam: f.name, fout: 'Niet herkend. De app kent exports van Fluvius en je waterbedrijf, PDF\'s uit bpost4me en een CSV van je spaarrekening.' })));
+  Object.assign(state, { lijst: uit, bezig: '' }); toon();
+}
+
+async function bewaar() {
+  state.bezig = 'Opslaan…'; state.melding = []; toon();
+  let mislukt = false;
+  for (const [m, naam] of DELEN) {
+    try { const r = await m.bewaarIngelezen(); if (r) state.melding.push(r); }
+    catch (err) { mislukt = true; state.melding.push(`${naam}: opslaan mislukt. ${err.message}`); }
+  }
+  if (!mislukt) state.lijst = [];
+  state.bezig = ''; toon();
+}
+
+const rij = (x) => `<li${x.fout ? ' class="slecht"' : x.ok ? '' : ' class="ouder"'}><b>${esc(x.fout ? x.naam : x.soort)}</b><span>${esc(x.fout || x.uitleg)}</span>${x.fout ? '' : `<small>${esc(x.naam)}</small>`}${x.let_op ? `<small class="slecht">${esc(x.let_op)}</small>` : ''}</li>`;
+
+export function toon() {
+  if (!/^#\/gegevens(\/|$)/.test(location.hash)) return;
+  const n = state.lijst.filter((x) => x.ok).length;
+  $view.innerHTML = `<header class="kop"><h1>Gegevens</h1></header>
+    ${kaart('Bestanden inladen', `<div class="neerzet">
+        <p>Zet al je bestanden hier neer, door elkaar. De app herkent zelf wat het is.</p>
+        <label class="knop primair">Bestanden kiezen<input id="alle-bestanden" type="file" accept=".csv,text/csv,application/pdf,.pdf,.jpg,.jpeg,image/jpeg" multiple hidden></label>
+      </div>
+      ${state.lijst.length ? `<ul class="import herkend">${state.lijst.map(rij).join('')}</ul>` : ''}
+      ${n ? `<button type="button" class="knop primair" id="alles-opslaan"${state.bezig ? ' disabled' : ''}>${n} ${n === 1 ? 'bestand' : 'bestanden'} opslaan</button>` : ''}
+      ${state.bezig ? `<p class="melding">${state.bezig}</p>` : ''}${state.melding.map((m) => `<p class="melding">${esc(m)}</p>`).join('')}`)}
+    ${kaart('Waar haal je ze?', `<table class="lijst waar">
+      <tr><th>Stroom</th><td>Mijn Fluvius → Verbruik → exporteer als CSV, <b>kwartiertotalen</b></td></tr>
+      <tr><th>Gas</th><td>Mijn Fluvius → Verbruik → exporteer als CSV, <b>dagtotalen</b>, en <b>uurtotalen</b> voor de grafiek per uur</td></tr>
+      <tr><th>Water</th><td>Klantenportaal van je waterbedrijf → Evolutie van je waterverbruik → CSV <b>per uur</b>, vanaf je laatste export (maximaal 6 maanden terug)</td></tr>
+      <tr><th>Loon</th><td>Loonfiches, weddefiches en time statements (PDF) uit bpost4me, ook oude fiches met de extensie .JPG</td></tr>
+      <tr><th>Sparen</th><td>CSV van je spaarrekening met de kolommen datum, bedrag en saldo</td></tr></table>
+      <p class="noot">Alles wordt in je browser gelezen. Wat je opnieuw inlaadt, overschrijft de vorige versie en komt er niet dubbel in. Adressen, rekeningnummers, namen en je rijksregisternummer worden niet bewaard.</p>`)}`;
+}
+
+export function gebruiker() { Object.assign(state, { lijst: [], bezig: '', melding: [] }); }
+
+$view.addEventListener('change', (e) => { if (e.target.id === 'alle-bestanden') lees([...e.target.files]); });
+$view.addEventListener('click', (e) => { if (e.target.closest('#alles-opslaan')) bewaar(); });
+const actief = () => !$view.hidden;
+addEventListener('dragover', (e) => { if (!actief()) return; e.preventDefault(); $view.classList.add('sleep'); });
+addEventListener('dragleave', (e) => { if (!e.relatedTarget) $view.classList.remove('sleep'); });
+addEventListener('drop', (e) => { if (!actief()) return; e.preventDefault(); $view.classList.remove('sleep'); lees([...e.dataTransfer.files]); });

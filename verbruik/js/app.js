@@ -68,7 +68,7 @@ function detailKop(titel) {
 function leegScherm() {
   return `<section class="leeg"><h2>Nog geen gegevens</h2>
     <p>Exporteer je verbruik uit Mijn Fluvius en laad de CSV-bestanden hier in.</p>
-    <a class="knop" href="#/verbruik/import">Gegevens inladen</a></section>`;
+    <a class="knop" href="#/gegevens">Gegevens inladen</a></section>`;
 }
 
 // Gekozen jaren voor een energiesoort: standaard de laatste 3.
@@ -205,7 +205,7 @@ function herinneringKaart() {
     return oud > 31 ? { t: `Je laatste <b>${soort}data</b> is van ${datumJaar(laatste)}, ${oud} dagen geleden. Laad een nieuwe export in.`, toon: 'slecht' } : null;
   }).filter(Boolean);
   if (!items.length) return '';
-  return `<a class="kaart let-op" data-id="herinnering" href="#/verbruik/import"><div class="kaart-kop"><h2>Nieuwe gegevens inladen</h2></div>${conclusies(items)}</a>`;
+  return `<a class="kaart let-op" data-id="herinnering" href="#/gegevens"><div class="kaart-kop"><h2>Nieuwe gegevens inladen</h2></div>${conclusies(items)}</a>`;
 }
 
 // De laatste 7 dagen tegen de 7 dagen daarvoor, naast elkaar.
@@ -546,27 +546,8 @@ function vastVariabelKaart(kosten) {
 
 // ---------- Gegevens ----------
 function importScherm() {
-  const imps = state.imports, i = state.instellingen;
-  return `${detailKop('Gegevens')}
-  <section class="kaart" data-id="import">
-    <h2>Gegevens inladen</h2>
-    <h3 class="tussenkop">Stroom en gas</h3>
-    <ol class="stappen">
-      <li>Mijn Fluvius → Verbruik → exporteer als CSV.</li>
-      <li>Stroom: <b>kwartiertotalen</b>. Gas: <b>dagtotalen</b>, en <b>uurtotalen</b> voor de grafiek per uur.</li>
-    </ol>
-    <h3 class="tussenkop">Water</h3>
-    <ol class="stappen">
-      <li>Klantenportaal van je waterbedrijf → Evolutie van je waterverbruik → exporteer als CSV.</li>
-      <li>Kies <b>per uur</b> en de periode vanaf je laatste export. Het portaal gaat maximaal 6 maanden terug.</li>
-    </ol>
-    <p class="uitleg">Kies hieronder de bestanden; stroom, gas en water mogen samen. De app herkent zelf welk bestand wat is. Dubbele dagen worden overschreven.</p>
-    <label class="knop">Bestanden kiezen<input id="bestanden" type="file" accept=".csv,text/csv" multiple hidden></label>
-    ${imps.length ? `<ul class="importlijst">${imps.map((x) => `<li class="${x.fout ? 'fout' : ''}"><b>${esc(x.naam)}</b><br>${
-      x.fout ? esc(x.fout) : `${x.soort}, ${x.resolutie}: ${x.aantalDagen} dagen (${datumJaar(x.van)} – ${datumJaar(x.tot)})`}</li>`).join('')}</ul>
-      <button type="button" class="knop primair" id="opslaan" ${state.bezig || !imps.some((x) => !x.fout) ? 'disabled' : ''}>${state.bezig ? 'Bezig…' : 'Opslaan'}</button>` : ''}
-    ${state.melding ? `<p class="melding">${esc(state.melding)}</p>` : ''}
-  </section>
+  const i = state.instellingen;
+  return `${detailKop('Gegevens Verbruik')}
   <form class="kaart" data-id="instellingen" id="instellingen">
     <h2>Instellingen</h2>
     <label class="veld"><span>Aantal bewoners</span><input name="bewoners" type="number" inputmode="numeric" step="1" min="1" max="20" value="${esc(i.bewoners ?? '')}"></label>
@@ -647,7 +628,7 @@ const INDELING = {
   gas: [['jaren', 'jaar'], ['maand', 'temp'], ['uur', 'dagprofiel']],
   water: [['jaren', 'jaar'], ['maand', ['lek', 'persoon']], ['uur', 'dagprofiel'], ['wkost']],
   kosten: [['kmaand', 'kjaar'], ['split', 'prognose'], ['vastvar']],
-  import: [['import', ['instellingen', 'plaats', 'account']]],
+  import: [['instellingen', ['plaats', 'account']]],
 };
 const COMPUTER = matchMedia('(min-width: 1100px)');
 function indelen(route) {
@@ -704,13 +685,6 @@ $view.addEventListener('click', async (e) => {
     } catch (err) { state.verwijderMelding = 'Verwijderen mislukt: ' + err.message; render(false); }
   } else if (knop.id === 'afmelden') {
     await store.logout();
-  } else if (knop.id === 'opslaan') {
-    state.bezig = true; state.melding = null; render(false);
-    try {
-      const n = await store.bewaar(state.user, state.imports.filter((x) => !x.fout), state.data);
-      state.imports = []; state.melding = `Opgeslagen (${n} maanden bijgewerkt).`; state.bezig = false;
-      await laad();
-    } catch (err) { state.bezig = false; state.melding = 'Opslaan mislukt: ' + err.message; render(false); }
   } else if (actie?.startsWith('jaar-')) {
     const s = actie.slice(5);
     const beschikbaar = A.jaren(state.data.dagen, ENERGIE[s].waarde);
@@ -771,14 +745,26 @@ $view.addEventListener('change', async (e) => {
     render(false);
     return;
   }
-  if (e.target.id !== 'bestanden') return;
-  state.melding = null;
-  state.imports = await Promise.all([...e.target.files].map(async (f) => {
+});
+
+// ---------- Inladen (centrale pagina Gegevens) ----------
+export async function inlezen(bestanden) {
+  state.imports = await Promise.all(bestanden.map(async (f) => {
     try { const t = await f.text(); return { naam: f.name, ...(isWater(t) ? parseWater(t) : parseFluvius(t, f.name)) }; }
     catch (err) { return { naam: f.name, fout: err.message }; }
   }));
-  render(false);
-});
+  const SOORT = { stroom: 'Stroom', gas: 'Gas', water: 'Water' }, PER = { kwartier: 'per kwartier', uur: 'per uur', dag: 'per dag' };
+  return state.imports.map((x) => (x.fout ? { naam: x.naam, fout: x.fout }
+    : { naam: x.naam, soort: SOORT[x.soort], uitleg: `${PER[x.resolutie]}, ${x.aantalDagen} ${x.aantalDagen === 1 ? 'dag' : 'dagen'} (${datumJaar(x.van)} – ${datumJaar(x.tot)})`, ok: true }));
+}
+export async function bewaarIngelezen() {
+  const goed = state.imports.filter((x) => !x.fout);
+  if (!goed.length) return null;
+  const n = await store.bewaar(state.user, goed, state.data);
+  state.imports = [];
+  await laad();
+  return `Verbruik: ${n} ${n === 1 ? 'maand' : 'maanden'} bijgewerkt.`;
+}
 
 // ---------- Voor de schil ----------
 export const toon = () => render();
