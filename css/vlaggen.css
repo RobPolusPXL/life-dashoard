@@ -1,0 +1,7 @@
+/* Landenvlaggen: Windows heeft ze niet in zijn emoji-lettertype en toont letters (FR, BE).
+   Dit lettertype (Twemoji, CC-BY 4.0) hangt onder de bestaande namen en geldt alleen voor de vlaggen; de browser laadt het pas als er een vlag staat. */
+@font-face { font-family: 'Inter'; font-weight: 400; src: url('../fonts/vlaggen.woff2') format('woff2'); font-display: swap; unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E0063, U+E0065, U+E0067, U+E006C, U+E006E, U+E0073-E0074, U+E0077, U+E007F; }
+@font-face { font-family: 'Inter'; font-weight: 500; src: url('../fonts/vlaggen.woff2') format('woff2'); font-display: swap; unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E0063, U+E0065, U+E0067, U+E006C, U+E006E, U+E0073-E0074, U+E0077, U+E007F; }
+@font-face { font-family: 'Inter'; font-weight: 600; src: url('../fonts/vlaggen.woff2') format('woff2'); font-display: swap; unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E0063, U+E0065, U+E0067, U+E006C, U+E006E, U+E0073-E0074, U+E0077, U+E007F; }
+@font-face { font-family: 'Space Grotesk'; font-weight: 500; src: url('../fonts/vlaggen.woff2') format('woff2'); font-display: swap; unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E0063, U+E0065, U+E0067, U+E006C, U+E006E, U+E0073-E0074, U+E0077, U+E007F; }
+@font-face { font-family: 'Space Grotesk'; font-weight: 600; src: url('../fonts/vlaggen.woff2') format('woff2'); font-display: swap; unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E0063, U+E0065, U+E0067, U+E006C, U+E006E, U+E0073-E0074, U+E0077, U+E007F; }

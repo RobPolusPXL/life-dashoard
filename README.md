@@ -21,3 +21,7 @@ Settings → Pages → Deploy from a branch → `main` / `(root)`. De app staat 
 ## Lokaal testen
 
 Testbestanden `verbruik.json`, `loon.json` en `sparen.json` in `demo/` (niet in git) zetten en openen met `?demo`.
+
+## Lettertype voor vlaggen
+
+`fonts/vlaggen.woff2`: [Twemoji Country Flags](https://github.com/talkjs/country-flag-emoji-polyfill), tekeningen van Twemoji (CC-BY 4.0).
