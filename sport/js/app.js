@@ -6,16 +6,21 @@ import { kolommen, balken, lijn } from '../../js/charts.js';
 import { activiteit } from './activiteit.js';
 import { records } from './records.js';
 import { lijstScherm, resultaat, LEEG } from './lijst.js';
-import { leesStrava, zoekNamen } from './strava.js';
+import { leesStrava, zoekNamen, isVolledig, leesVolledig, zonderDubbel, juisteDatum } from './strava.js';
 import { esc, nf, duur, GROEP, groepVan, datum, herstel } from './basis.js';
 
 const $view = document.getElementById('m-sport');
-const state = { user: null, alle: [], weg: [], toonWeg: false, lijst: null, gewicht: {}, status: null, fout: null, jaar: null, groep: '', maat: 'km', blad: 0, details: new Map(), records: {}, strava: {}, namen: {}, hand: {}, uit: {}, melding: '', import: null, rec: { groep: '', jaar: '', maat: 'km' }, f: { ...LEEG }, terug: '#/sport' };
+const state = { user: null, garmin: [], extra: [], extraRecords: {}, alle: [], weg: [], toonWeg: false, lijst: null, gewicht: {}, status: null, fout: null, jaar: null, groep: '', maat: 'km', blad: 0, details: new Map(), records: {}, strava: {}, namen: {}, hand: {}, uit: {}, melding: '', import: null, rec: { groep: '', jaar: '', maat: 'km' }, f: { ...LEEG }, terug: '#/sport' };
 const perBladLijst = () => (matchMedia('(min-width:1900px) and (min-aspect-ratio:19/10)').matches && new URLSearchParams(location.search).has('proef') ? 24 : 25);
 // Volgorde: wat je zelf aanpaste, dan Strava, dan Garmin (a.g)
 const geefNamen = () => { for (const a of state.alle) { a.g ??= a.n ?? ''; a.n = state.hand[a.id] ?? state.strava[a.id] ?? state.namen[a.id] ?? (a.g || undefined); } };
 // Verwijderde activiteiten blijven in Firebase staan, maar tellen nergens mee. Zo komen ze 's nachts niet terug en kun je ze terugzetten.
 const zichtbaar = () => { const w = new Set(state.weg); state.lijst = state.alle.filter((a) => !w.has(a.id)); };
+// Garmin en de activiteiten die alleen op Strava stonden, samen. Komt zo'n activiteit later toch via Garmin binnen, dan gaat die voor.
+function samen() {
+  state.alle = [...juisteDatum(state.garmin, state.extra), ...zonderDubbel(state.garmin, state.extra)].sort((a, b) => (a.d < b.d ? -1 : 1));
+  state.records = { ...state.records, ...state.extraRecords }; geefNamen(); zichtbaar();
+}
 const bewaarKeuzes = () => store.bewaarKeuzes(state.user, state);
 const MND = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
 const MND_VOL = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
@@ -166,33 +171,46 @@ async function hernoem(id) {
 
 // ---------- Inladen: namen uit het archief van Strava (centrale pagina Gegevens) ----------
 export async function inlezen(bestanden) {
-  const uit = []; let namen = { ...state.namen }, anders = 0;
+  const uit = []; let namen = { ...state.namen }, anders = 0, volledig = null;
   for (const f of bestanden) {
     try {
+      if (isVolledig(await f.slice(0, 200).text())) {
+        const l = await leesVolledig(f), goed = new Set(zonderDubbel(state.garmin, l.map((x) => x.a)).map((a) => a.id)), had = new Set(state.extra.map((a) => a.id)), erbij = l.filter((x) => goed.has(x.a.id));
+        volledig = erbij; const nieuw = erbij.filter((x) => !had.has(x.a.id)).length, dubbel = l.length - erbij.length;
+        uit.push({ naam: f.name, soort: 'Activiteiten van Strava', ok: erbij.length > 0, uitleg: `${nf(nieuw)} nieuwe met alle details, ${nf(erbij.reduce((s, x) => s + (x.a.km ?? 0), 0))} km${dubbel ? `. ${dubbel} overgeslagen: die staan er al via Garmin of zijn twee keer opgenomen` : ''}` });
+        continue;
+      }
       const s = await leesStrava(f), r = zoekNamen(state.lijst, s); let n = 0;
       for (const a of state.lijst) { const nw = r.namen[a.id]; if (nw && nw !== (namen[a.id] ?? a.g)) { namen[a.id] = nw; n++; } }
       anders += n;
-      uit.push({ naam: f.name, soort: 'Namen uit Strava', ok: n > 0, uitleg: `${nf(r.gevonden)} van ${nf(s.length)} activiteiten teruggevonden bij Garmin, ${nf(n)} met een andere naam` });
+      uit.push({ naam: f.name, soort: 'Namen uit Strava', ok: n > 0, uitleg: `${nf(r.gevonden)} van ${nf(s.length)} activiteiten teruggevonden, ${nf(n)} met een andere naam` });
     } catch (err) { uit.push({ naam: f.name, fout: err.message }); }
   }
-  state.import = anders ? { namen, anders } : null;
+  state.import = anders || volledig?.length ? { namen, anders, volledig } : null;
   return uit;
 }
 export async function bewaarIngelezen() {
   if (!state.import) return '';
-  const { namen, anders } = state.import;
+  const { namen, anders, volledig } = state.import, uit = [];
+  if (volledig?.length) {
+    const id = new Set(volledig.map((x) => x.a.id)), extra = [...state.extra.filter((a) => !id.has(a.id)), ...volledig.map((x) => x.a)], r = { ...state.extraRecords, ...Object.fromEntries(volledig.map((x) => [x.a.id, x.r])) };
+    await store.bewaarExtra(state.user, extra, r, volledig);
+    Object.assign(state, { extra, extraRecords: r }); for (const x of volledig) state.details.delete(String(x.a.id));
+    uit.push(`${nf(volledig.length)} activiteiten van Strava toegevoegd`);
+  }
+  if (!anders) { state.import = null; samen(); gewijzigd(); return `Sport: ${uit[0]}.`; }
   await store.bewaarKeuzes(state.user, { namen, hand: state.hand, uit: state.uit, weg: state.weg });
-  Object.assign(state, { namen, import: null }); geefNamen();
-  return `Sport: ${nf(anders)} namen aangepast.`;
+  Object.assign(state, { namen, import: null }); samen(); gewijzigd();
+  return `Sport: ${[...uit, `${nf(anders)} namen aangepast`].join(', ')}.`;
 }
 
 // ---------- Voor de schil ----------
 export const toon = render;
 export const samenvatting = () => ({ klaar: !!state.lijst || !!state.fout, fout: state.fout, leeg: !state.lijst?.length });
 export async function gebruiker(u) {
-  Object.assign(state, { user: u, alle: [], weg: [], toonWeg: false, lijst: null, gewicht: {}, status: null, fout: null, details: new Map(), records: {}, strava: {}, namen: {}, hand: {}, uit: {}, melding: '', import: null });
+  Object.assign(state, { user: u, garmin: [], extra: [], extraRecords: {}, alle: [], weg: [], toonWeg: false, lijst: null, gewicht: {}, status: null, fout: null, details: new Map(), records: {}, strava: {}, namen: {}, hand: {}, uit: {}, melding: '', import: null });
   if (!u) return;
-  try { const [d, k] = await Promise.all([store.laad(u), store.laadKeuzes(u)]); if (state.user === u) { Object.assign(state, d, { alle: d.lijst.map(herstel), weg: k.weg ?? [], namen: k.namen ?? {}, hand: k.hand ?? {}, uit: k.uit ?? {} }); geefNamen(); zichtbaar(); } }
+  try { const [d, k] = await Promise.all([store.laad(u), store.laadKeuzes(u)]); if (state.user === u) { Object.assign(state, d, { garmin: d.lijst.map(herstel), weg: k.weg ?? [], namen: k.namen ?? {}, hand: k.hand ?? {}, uit: k.uit ?? {} }); samen(); } }
   catch (e) { state.fout = `Sport laden mislukt: ${e.message}`; }
   render(); gewijzigd();
 }

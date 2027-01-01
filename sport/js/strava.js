@@ -48,6 +48,27 @@ export async function leesStrava(f) {
   return uit;
 }
 
+// Het bestand met volledige activiteiten van Strava: { soort: 'strava-activiteiten', lijst: [{ a, d, r }] }
+export const isVolledig = (begin) => /^\s*\{\s*"soort"\s*:\s*"strava-activiteiten"/.test(begin);
+export async function leesVolledig(f) {
+  const j = JSON.parse(await f.text());
+  if (!j.lijst?.length || !j.lijst.every((x) => Number.isSafeInteger(x.a?.id) && x.a.d && x.d)) throw new Error('Dit bestand is niet volledig.');
+  return j.lijst;
+}
+// Dezelfde activiteit met twee toestellen opgenomen, of bij Garmin in stukken: dan is minstens de helft van de tijd al gedekt. Garmin gaat voor.
+export function zonderDubbel(garmin, extra) {
+  const vak = (a) => { const s = Date.parse(`${a.d.replace(' ', 'T')}Z`) / 1000, t = a.t ?? 0; return [s, s + (a.e > t && a.e <= 86400 ? a.e : t), t]; };
+  const bezet = garmin.map(vak), uit = [];
+  for (const a of [...extra].sort((x, y) => (y.l ?? 0) - (x.l ?? 0) || (y.km ?? 0) - (x.km ?? 0))) {
+    const [s, e, t] = vak(a);
+    if (bezet.reduce((n, [s2, e2, t2]) => n + Math.min(t2, Math.max(0, Math.min(e, e2) - Math.max(s, s2))), 0) >= 0.5 * Math.max(t, 1)) continue;
+    bezet.push([s, e, t]); uit.push(a);
+  }
+  return uit;
+}
+// Een opname van Garmin van voor 2000 heeft een foute klok. Staat dezelfde rit met de juiste datum op Strava, dan valt die van Garmin weg.
+export const juisteDatum = (garmin, extra) => garmin.filter((g) => g.d >= '2000' || !extra.some((a) => a.km > 0 && Math.abs(a.km - g.km) < 0.05));
+
 const brussel = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Brussels', dateStyle: 'short', timeStyle: 'medium' });
 // Garmin geeft de plaatselijke tijd, Strava UTC. Op reis is het verschil anders dan thuis: elk verschil in hele kwartieren kan,
 // zolang de afstand klopt. Thuis (Belgische tijd) gaat voor.

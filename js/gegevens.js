@@ -7,7 +7,7 @@ import * as uitgaven from '../uitgaven/js/app.js';
 import { isKredietkaart } from '../uitgaven/js/lezen.js';
 import { leesItems } from '../loon/js/loonfiche.js';
 import * as sport from '../sport/js/app.js';
-import { herkent as isStrava } from '../sport/js/strava.js';
+import { herkent as isStrava, isVolledig } from '../sport/js/strava.js';
 import * as strava from '../sport/js/koppeling.js';
 import { isWater } from '../verbruik/js/water.js';
 
@@ -20,7 +20,7 @@ const DELEN = [[verbruik, 'Verbruik'], [loon, 'Loon'], [sparen, 'Sparen'], [uitg
 async function hoortBij(f) {
   const begin = await f.slice(0, 4096).text();
   if (begin.startsWith('%PDF-')) return isKredietkaart(await leesItems(f).catch(() => [])) ? uitgaven : loon;
-  if (begin.startsWith('PK\x03\x04') || isStrava(begin)) return sport;
+  if (begin.startsWith('PK\x03\x04') || isVolledig(begin) || isStrava(begin)) return sport;
   const kop = begin.replace(/^\uFEFF/, '').split(/\r?\n/)[0];
   if (isWater(begin) || (/Van \(datum\)/.test(kop) && /Register/.test(kop))) return verbruik;
   if (sparen.herkent(begin)) return sparen;
@@ -62,7 +62,7 @@ export function toon() {
   $view.innerHTML = `<header class="kop"><h1>Gegevens</h1></header>
     ${kaart('Bestanden inladen', `<div class="neerzet">
         <p>Zet al je bestanden hier neer, door elkaar. De app herkent zelf wat het is.</p>
-        <label class="knop primair">Bestanden kiezen<input id="alle-bestanden" type="file" accept=".csv,text/csv,.zip,application/zip,application/pdf,.pdf,.jpg,.jpeg,image/jpeg" multiple hidden></label>
+        <label class="knop primair">Bestanden kiezen<input id="alle-bestanden" type="file" accept=".csv,text/csv,.zip,application/zip,.json,application/json,application/pdf,.pdf,.jpg,.jpeg,image/jpeg" multiple hidden></label>
       </div>
       ${state.lijst.length ? `<ul class="import herkend">${state.lijst.map(rij).join('')}</ul>` : ''}
       ${n ? `<button type="button" class="knop primair" id="alles-opslaan"${state.bezig ? ' disabled' : ''}>${n} ${n === 1 ? 'bestand' : 'bestanden'} opslaan</button>` : ''}
