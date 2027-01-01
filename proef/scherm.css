@@ -3,10 +3,10 @@
   main:has(#m-verbruik:not([hidden]) > .vol) { max-width: none; margin: 0; padding: 24px 24px 24px 290px; box-sizing: border-box; }
   #m-verbruik { gap: 18px; }
   .bovenrij { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 36px; }
-  .vol { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
-  .vol .vak { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 16px; }
-  .vol .vak > * { flex: none; min-width: 0; margin: 0; }
-  .vol .vak > .vult { flex: 1 0 auto; }
+  .vol { display: flex; gap: 16px; align-items: stretch; }
+  .vol .kol { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+  .vol .kol > * { flex: none; min-width: 0; margin: 0; }
+  .vol .kol > :is(.vult, .rek) { flex: 1 0 auto; }
   .vol .naast { display: flex; gap: 16px; }
   .vol .naast > * { flex: 1 1 0; min-width: 0; }
   .vol .kaart { min-width: 0; }
@@ -22,8 +22,7 @@
   .vol .vult .twee > div { display: flex; flex-direction: column; }
   .vol .vult > .grafiek { flex: 1 1 130px; height: 0; min-height: 130px; max-height: none !important; }
   .vol .grafiek .as { font-size: 11px; }
-  .vol .grafiek polyline { vector-effect: non-scaling-stroke; stroke-width: 1.5; }
-  .vol :is(.ring-bg, .ring-fg) { stroke-width: 7; }
+  .vol .grafiek polyline { vector-effect: non-scaling-stroke; }
   .vol .vult > .heatmap { flex: 1 1 auto; } .vol .vult .hm-rij { flex: 1 1 10px; align-items: stretch; } .vol .vult .hm-rij > span { align-self: center; }
   .vol .vult .hm-cellen i { height: auto; min-height: 7px; }
   .vol .vult .g-balken { flex: 1; align-content: space-evenly; }
@@ -33,22 +32,25 @@
   .vol .tabel :is(th, td) { padding-top: 5px; padding-bottom: 5px; }
   .vol .tabel tbody tr { height: 1px; }
   .vol .vult > .ringen, .vol .vult > .kaart > .ringen { flex: 1; align-content: space-evenly; align-items: center; }
+  .vol .vult .ring { zoom: 1.3; }
   .vol .vult > .jaarkal { flex: 1; align-content: space-evenly; }
   .vol .vult > .wd { flex: 1; align-content: space-evenly; }
   .vol [data-id="drukste"] .conclusies { grid-template-columns: minmax(0, 1fr); }
-  .vol .naast > [data-id="jaren"] { flex: 0 0 290px; }
-  .vol [data-id="jaren"] .ringen { grid-template-columns: minmax(0, 1fr); gap: 12px; justify-content: stretch; }
+  .vol [data-id="jaren"] .ringen { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 16px; justify-content: stretch; }
   .vol .vv-rij { grid-template-columns: minmax(0, 1fr); }
-  .bovenrij { min-height: 90px; }
-  .vol .onderwerp { margin: 0 0 -4px; font: 600 15px 'Space Grotesk', Inter, sans-serif; color: var(--tekst); }
-  .vol .vak > .tegels { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  body:has(#m-verbruik:not([hidden]) > .vol) nav { zoom: 1.15; }
+  .bovenrij { zoom: 1.2; }
+  .vol { gap: 28px; }
+  .vol .onderwerp { margin: 0 0 -4px; font: 600 17px 'Space Grotesk', Inter, sans-serif; color: var(--tekst); }
+  .vol .kol > .tegels { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   .bovenrij > .let-op { flex: 1 1 500px; padding: 10px 14px; gap: 6px; }
   .bovenrij > .let-op .conclusies { display: flex; flex-wrap: wrap; gap: 4px 22px; }
   .bovenrij > .let-op .conclusies li { background: none; border: 0; padding: 2px 0 2px 16px; font-size: 12px; }
   .bovenrij > .let-op .conclusies li::before { left: 0; top: 8px; }
-  .vol [data-id="wkost"] .tabel { flex: none; height: auto; }
-  .vol [data-id="jaren"]:has(.ring-blok:nth-child(3)) .ring { zoom: .74; }
-  .vol [data-id="jaren"]:has(.ring-blok:nth-child(4)) .ring { zoom: .5; }
+  /* Thuis: weinig gegevens, dus groter getekend in plaats van uitgerekt */
   .vol.thuis .ringen { grid-template-columns: minmax(0, 1fr); }
-  .vol.thuis .tegel { justify-content: center; }
+  .vol.thuis .kaart { justify-content: space-between; }
+  .vol.thuis .tegel { justify-content: center; gap: 8px; }
+  .vol.thuis .tw { font-size: 30px; }
+  .vol.thuis .week-rij { flex: 1; } .vol.thuis .week-kol { justify-content: center; }
 }
