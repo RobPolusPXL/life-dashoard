@@ -18,7 +18,7 @@ const INDELING = {
   '#/loon/jaren': [[1.5, 'Loon per jaar', '.tegels', '+Uitbetaald', 'Overzicht'], [1.15, 'Netto loon en index', '+Netto loon', '+Van bruto', '+Index'], [1, 'Dagen, cheques en fiets', '+Gewerkte', '+Maaltijd', '+Fiets']],
   '#/loon/werk': [[1.5, 'Het jaar', '.tegels', '+Kalender', 'Per maand'], [1.15, 'Dagen en uren', '+Dagen', '+Uren', 'Gewerkt per'], [1, 'Afwezig en verlof', 'Afwezigheden in', 'Verlof', '+Afwezigheden per']],
   '#/sparen': [[1.5, 'Het saldo', '.held-zij', '+saldo', 'Elke maand'], [1.15, 'Per jaar', '.jaarvakken', '+Jaaroverzicht'], [1, 'De hele weg', 'Mijlpalen', 'Hoe het saldo', '+Jaren vergeleken']],
-  '#/uitgaven': [[1.5, 'Dit jaar', '.tegels', '+Per maand', '+Per categorie'], [1.15, 'Vaste kosten', 'Abonnementen', '+Per jaar'], [1, 'Alle betalingen', '+Betalingen in']],
+  '#/uitgaven': [[1.5, 'Dit jaar', '.tegels', '+Per maand', '+Per categorie'], [1.15, 'Vaste kosten', 'Abonnementen', '+Nog in te delen', '+Per jaar'], [1, 'Alle betalingen', '+Betalingen in']],
   '#/sport': [[1.5, 'Dit jaar', '.tegels', '+Per maand', 'Activiteiten in'], [1.15, 'Over de jaren', '+\\d{4} tegen', '+Per jaar'], [1, 'Sporten en gewicht', 'Per sport', '+Gewicht']],
 };
 const MELDING = ['lekalarm', 'herinnering', 'contractstatus']; // vragen ze aandacht, dan bovenaan

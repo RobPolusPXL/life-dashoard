@@ -13,4 +13,10 @@
 .cats i { display: block; } .cats i b { display: block; height: 12px; min-width: 3px; border-radius: 4px; }
 .cats em { font-style: normal; text-align: right; color: var(--tekst); font-variant-numeric: tabular-nums; } .cats small { text-align: right; color: var(--mute); font-size: 11.5px; }
 #m-uitgaven .tabel small.smal { display: none; }
-@media (max-width: 699px) { #m-uitgaven .abo :is(th, td):nth-child(3) { display: none; } #m-uitgaven .tabel small.smal { display: block; } #m-uitgaven .bet :is(th, td):nth-child(3) { display: none; } #m-uitgaven .bet td:nth-child(2) { width: 60%; } .cats button { grid-template-columns: 118px minmax(0, 1fr) 62px 32px; gap: 8px; } }
+#m-uitgaven select { appearance: none; background: no-repeat right 7px center / 10px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%237A828F' stroke-width='1.5'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E"); max-width: 100%; font: inherit; color: inherit; border: 1px solid transparent; border-radius: 8px; padding: 3px 24px 3px 6px; margin: -4px 0 -4px -4px; cursor: pointer; text-overflow: ellipsis; }
+#m-uitgaven select:is(:hover, :focus) { border-color: var(--rand); background-color: #20252E; } #m-uitgaven option { background: #171B21; color: #E7E9EE; }
+.open { display: flex; flex-direction: column; max-height: 420px; overflow-y: auto; }
+.open > div { display: grid; grid-template-columns: minmax(0, 1fr) auto 150px; gap: 12px; align-items: center; padding: 7px 0; border-top: 1px solid var(--rand); font-size: 13px; }
+.open span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .open small { display: block; color: var(--mute); font-size: 11.5px; } .open b { font-weight: 500; font-variant-numeric: tabular-nums; }
+#m-uitgaven .open select { margin: 0; border-color: var(--rand); background-color: #20252E; padding: 6px 24px 6px 8px; }
+@media (max-width: 699px) { #m-uitgaven .open > div { grid-template-columns: minmax(0, 1fr) auto 124px; gap: 8px; } #m-uitgaven .abo :is(th, td):nth-child(3) { display: none; } #m-uitgaven .tabel small.smal { display: block; } #m-uitgaven .bet :is(th, td):nth-child(3) { display: none; } #m-uitgaven .bet td:nth-child(2) { width: 60%; } .cats button { grid-template-columns: 118px minmax(0, 1fr) 62px 32px; gap: 8px; } }
