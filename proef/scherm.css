@@ -81,4 +81,12 @@
   #m-loon .vol .g-balken { gap: 2px; } #m-loon .vol .g-brij { padding: 1px 0; } #m-loon .vol .vult .g-balken .g-bbak { height: 13px; }
   #m-loon .vol .g-brij > :is(span, b) { font-size: 12px; line-height: 15px; }
   #m-loon .vol .vult .g-vlak { flex-basis: 84px; min-height: 84px; }
+  #m-loon .vol .jaarkal { --c: 15px; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px 20px; } #m-loon .vol .mk-rooster { row-gap: 1px; } #m-loon .vol .mk > b { margin-bottom: 1px; }
+  #m-loon .vol .legende { margin: 0; }
+  #m-loon .vol .wd div { padding: 1px 0; } #m-loon .vol .wd :is(span, b) { font-size: 12px; line-height: 15px; } #m-loon .vol .wd i { height: 9px; }
+  #m-loon .vol .lijst .lijn :is(th, td) { padding-top: 1px; padding-bottom: 1px; font-size: 11.5px; } #m-loon .vol .lijst .sectie :is(th, td) { padding-top: 4px; }
+  #m-loon .vol .verlof-saldo { gap: 8px; } #m-loon .vol .verlof-saldo div { padding: 6px 10px; } #m-loon .vol .verlof-saldo b { font-size: 18px; line-height: 1.2; }
+  #m-loon .vol .tabel:has(.chips) { line-height: 1.3; } #m-loon .vol .tabel:has(.chips) :is(th, td) { padding-top: 1px; padding-bottom: 1px; }
+  #m-loon .vol .jaarkal { --c: 14px; } #m-loon .vol .kaart:has(> .jaarkal) { position: relative; gap: 6px; } #m-loon .vol .jaarkal ~ .noot { position: absolute; right: 16px; bottom: 14px; }
+  #m-loon .vol .mk-rooster i { height: 11px; }
 }

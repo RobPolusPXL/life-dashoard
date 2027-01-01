@@ -3,7 +3,7 @@
 // Alles wat bij een onderwerp hoort, staat in dat vak. Het geheel past in het venster, zonder scrollen.
 const BREED = matchMedia('(min-width: 1900px) and (min-aspect-ratio: 19/10)');
 const KOP = '.kop, .chips, .kop-getal, .jaren';
-const OMHULSEL = '.raster, .indeling, .indeling .rij, .indeling .stapel';
+const OMHULSEL = '.raster, .raster > .stapel, .indeling, .indeling .rij, .indeling .stapel';
 
 // [breedte, titel, kaart, kaart, [kaart, kaart naast elkaar], …]. '+' = krijgt de vrije hoogte.
 const JAAR = [1.5, 'Dit jaar en vroeger', '+maand', ['+jaren', '+jaar']];
@@ -16,6 +16,7 @@ const INDELING = {
   '#/verbruik/kosten': [[1.5, 'Gekozen periode', '+kmaand', 'split'], [1, 'Over de jaren', '+kjaar'], [1, 'Afrekening en contract', 'prognose', 'vastvar', '.los']],
   '#/loon': [[1.5, 'Loon per maand', '.tegels', '+Uitbetaald', 'Per maand'], [1.15, 'Waar het naartoe gaat', 'Waar gaat', 'Vergoedingen', '4/5'], [1, 'Maaltijd- en ecocheques', '+Maaltijd']],
   '#/loon/jaren': [[1.5, 'Loon per jaar', '.tegels', '+Uitbetaald', 'Overzicht'], [1.15, 'Netto loon en index', '+Netto loon', '+Van bruto', '+Index'], [1, 'Dagen, cheques en fiets', '+Gewerkte', '+Maaltijd', '+Fiets']],
+  '#/loon/werk': [[1.5, 'Het jaar', '.tegels', '+Kalender', 'Per maand'], [1.15, 'Dagen en uren', '+Dagen', '+Uren', 'Gewerkt per'], [1, 'Afwezig en verlof', 'Afwezigheden in', 'Verlof', '+Afwezigheden per']],
 };
 const MELDING = ['lekalarm', 'herinnering', 'contractstatus']; // vragen ze aandacht, dan bovenaan
 

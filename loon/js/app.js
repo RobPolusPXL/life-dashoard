@@ -263,7 +263,7 @@ function jarenScherm() {
   });
   const asLabels = maanden.map((ym, i) => ({ ym, i })).filter((x) => x.ym.endsWith('-01') || x.i === 0).map((x) => ({ i: x.i, label: x.ym.slice(0, 4) }));
   const nettoLijn = lijnGrafiek(punt(nettoLoon, eur), { fmt: eur, asFmt: eurK, asLabels });
-  const indexLijn = lijnGrafiek(punt((f) => f.gegevens?.index ?? null, (v) => f2(v)), { fmt: (v) => f2(v), asFmt: (v) => f0(v), asLabels, hoogte: 120, nul: false });
+  const indexLijn = lijnGrafiek(punt((f) => f.gegevens?.index ?? null, (v) => f2(v)), { fmt: (v) => f2(v), asFmt: (v) => f2(v), asLabels, hoogte: 120, nul: false });
 
   const pct = balken(perJaar.map(({ j, l }) => ({
     label: n(l) < 12 ? `${j} (${n(l)}m)` : String(j), href: `#/loon/jaar/${j}`, gedimd: n(l) < 12,

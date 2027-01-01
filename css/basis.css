@@ -197,7 +197,7 @@ details .lijst { margin-bottom: 10px; }
 .correctie input, .correctie select { font: inherit; font-size: 14px; color: var(--tekst); background: var(--bg); border: 1px solid #343B48; border-radius: 8px; padding: 8px 10px; color-scheme: dark; }
 .tabel.dagen td small { display: inline; margin-left: 4px; }
 .wd { display: grid; gap: 2px; }
-.wd i { display: block; height: 10px; border-radius: 0 3px 3px 0; background: #7A828F !important; }
+.wd i { display: block; height: 10px; border-radius: 3px; background: #7A828F !important; }
 .mk > b { color: var(--zacht); }
 .legende { margin: 0; }
 .verlof-saldo { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
