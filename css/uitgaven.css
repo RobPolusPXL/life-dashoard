@@ -1,0 +1,16 @@
+/* Uitgaven: alleen wat extra nodig is bovenop basis.css */
+#m-uitgaven .tabel small { display: block; color: var(--mute); font-size: 11.5px; }
+#m-uitgaven .tabel tfoot :is(th, td) { font-weight: 600; color: var(--tekst); }
+#m-uitgaven .bet :is(th, td):is(:nth-child(2), :nth-child(3)) { text-align: left; }
+#m-uitgaven .bet td:nth-child(2) { max-width: 0; width: 45%; overflow: hidden; text-overflow: ellipsis; }
+#m-uitgaven .stip { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 8px; }
+#m-uitgaven .goed { color: #5BD68A; }
+#m-uitgaven .bladeren { display: flex; justify-content: space-between; align-items: center; color: var(--mute); font-size: 13px; }
+#m-uitgaven .bladeren .knop:disabled { opacity: .35; }
+.cats { display: flex; flex-direction: column; gap: 2px; margin: 0 -8px; }
+.cats button { display: grid; grid-template-columns: 128px minmax(0, 1fr) 68px 36px; gap: 10px; align-items: center; min-height: 36px; padding: 4px 8px; border: 0; border-radius: 10px; background: none; color: var(--zacht); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.cats button:is(:hover, .aan) { background: #20252E; color: var(--tekst); }
+.cats i { display: block; } .cats i b { display: block; height: 12px; min-width: 3px; border-radius: 4px; }
+.cats em { font-style: normal; text-align: right; color: var(--tekst); font-variant-numeric: tabular-nums; } .cats small { text-align: right; color: var(--mute); font-size: 11.5px; }
+#m-uitgaven .tabel small.smal { display: none; }
+@media (max-width: 699px) { #m-uitgaven .abo :is(th, td):nth-child(3) { display: none; } #m-uitgaven .tabel small.smal { display: block; } #m-uitgaven .bet :is(th, td):nth-child(3) { display: none; } #m-uitgaven .bet td:nth-child(2) { width: 60%; } .cats button { grid-template-columns: 118px minmax(0, 1fr) 62px 32px; gap: 8px; } }

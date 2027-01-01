@@ -3,17 +3,20 @@ import { kaart } from './ui.js';
 import * as verbruik from '../verbruik/js/app.js';
 import * as loon from '../loon/js/app.js';
 import * as sparen from '../sparen/js/app.js';
+import * as uitgaven from '../uitgaven/js/app.js';
+import { isKredietkaart } from '../uitgaven/js/lezen.js';
+import { leesItems } from '../loon/js/loonfiche.js';
 import { isWater } from '../verbruik/js/water.js';
 
 const $view = document.getElementById('m-gegevens');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const state = { lijst: [], bezig: '', melding: [] };
-const DELEN = [[verbruik, 'Verbruik'], [loon, 'Loon'], [sparen, 'Sparen']];
+const DELEN = [[verbruik, 'Verbruik'], [loon, 'Loon'], [sparen, 'Sparen'], [uitgaven, 'Uitgaven']];
 
-// Kijkt naar de inhoud, niet naar de naam: een PDF is van bpost, een CSV herken je aan de kolommen.
+// Kijkt naar de inhoud, niet naar de naam: een PDF is van bpost of van de kredietkaart, een CSV herken je aan de kolommen.
 async function hoortBij(f) {
   const begin = await f.slice(0, 4096).text();
-  if (begin.startsWith('%PDF-')) return loon;
+  if (begin.startsWith('%PDF-')) return isKredietkaart(await leesItems(f).catch(() => [])) ? uitgaven : loon;
   const kop = begin.replace(/^\uFEFF/, '').split(/\r?\n/)[0];
   if (isWater(begin) || (/Van \(datum\)/.test(kop) && /Register/.test(kop))) return verbruik;
   if (sparen.herkent(begin)) return sparen;
@@ -32,7 +35,7 @@ async function lees(bestanden) {
     if (fs.length && (!s.klaar || s.fout)) uit.push(...fs.map((f) => ({ naam: f.name, fout: `De gegevens van ${naam} zijn nog niet geladen. Probeer het opnieuw.` })));
     else if (s.klaar && !s.fout) uit.push(...await m.inlezen(fs));
   }
-  uit.push(...onbekend.map((f) => ({ naam: f.name, fout: 'Niet herkend. De app kent exports van Fluvius en je waterbedrijf, PDF\'s uit bpost4me en een CSV van je spaarrekening.' })));
+  uit.push(...onbekend.map((f) => ({ naam: f.name, fout: 'Niet herkend. De app kent exports van Fluvius en je waterbedrijf, PDF\'s uit bpost4me, een CSV van je spaarrekening en het afschrift van je KBC-Kredietkaart.' })));
   Object.assign(state, { lijst: uit, bezig: '' }); toon();
 }
 
@@ -65,7 +68,8 @@ export function toon() {
       <tr><th>Gas</th><td>Mijn Fluvius → Verbruik → exporteer als CSV, <b>dagtotalen</b>, en <b>uurtotalen</b> voor de grafiek per uur</td></tr>
       <tr><th>Water</th><td>Klantenportaal van je waterbedrijf → Evolutie van je waterverbruik → CSV <b>per uur</b>, vanaf je laatste export (maximaal 6 maanden terug)</td></tr>
       <tr><th>Loon</th><td>Loonfiches, weddefiches en time statements (PDF) uit bpost4me, ook oude fiches met de extensie .JPG</td></tr>
-      <tr><th>Sparen</th><td>CSV van je spaarrekening met de kolommen datum, bedrag en saldo</td></tr></table>
+      <tr><th>Sparen</th><td>CSV van je spaarrekening met de kolommen datum, bedrag en saldo</td></tr>
+      <tr><th>Uitgaven</th><td>Afschrift van je KBC-Kredietkaart als PDF</td></tr></table>
       <p class="noot">Alles wordt in je browser gelezen. Wat je opnieuw inlaadt, overschrijft de vorige versie en komt er niet dubbel in. Adressen, rekeningnummers, namen en je rijksregisternummer worden niet bewaard.</p>`)}`;
 }
 

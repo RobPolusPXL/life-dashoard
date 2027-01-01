@@ -7,6 +7,7 @@ import * as gegevens from './gegevens.js';
 import * as verbruik from '../verbruik/js/app.js';
 import * as loon from '../loon/js/app.js';
 import * as sparen from '../sparen/js/app.js';
+import * as uitgaven from '../uitgaven/js/app.js';
 import * as sport from '../sport/js/app.js';
 
 const ONDERDELEN = {
@@ -14,6 +15,7 @@ const ONDERDELEN = {
   verbruik: { mod: verbruik, el: 'm-verbruik', titel: 'Verbruik' },
   loon: { mod: loon, el: 'm-loon', titel: 'Loon' },
   sparen: { mod: sparen, el: 'm-sparen', titel: 'Sparen' },
+  uitgaven: { mod: uitgaven, el: 'm-uitgaven', titel: 'Uitgaven' },
   sport: { mod: sport, el: 'm-sport', titel: 'Sport' },
   gegevens: { mod: gegevens, el: 'm-gegevens', titel: 'Gegevens' },
 };
@@ -26,7 +28,7 @@ const deel = () => { const [, a = '', b = ''] = location.hash.replace(/^#/, '').
 const MENU = {
   overzicht: [],
   verbruik: [['#/verbruik', 'Thuis'], ['#/verbruik/stroom', 'Stroom'], ['#/verbruik/gas', 'Gas'], ['#/verbruik/water', 'Water'], ['#/verbruik/kosten', 'Kosten']],
-  financien: [['#/loon', 'Loon', [['#/loon', 'Per maand'], ['#/loon/jaren', 'Jaren'], ['#/loon/werk', 'Werk']]], ['#/sparen', 'Sparen']],
+  financien: [['#/loon', 'Loon', [['#/loon', 'Per maand'], ['#/loon/jaren', 'Jaren'], ['#/loon/werk', 'Werk']]], ['#/sparen', 'Sparen'], ['#/uitgaven', 'Uitgaven']],
   sport: [],
   gegevens: [['#/gegevens', 'Inladen'], ['#/verbruik/import', 'Verbruik'], ['#/loon/gegevens', 'Loon'], ['#/sparen/gegevens', 'Sparen']],
 };
@@ -73,13 +75,13 @@ document.addEventListener('gegevens', () => { if (user && deel()[0] === '') over
 
 init((u) => {
   user = u; gestart = true;
-  for (const m of [verbruik, loon, sparen, sport, gegevens]) m.gebruiker(u);
+  for (const m of [verbruik, loon, sparen, uitgaven, sport, gegevens]) m.gebruiker(u);
   teken();
 }).catch((err) => { fout = err.message; teken(); });
 teken();
 
 // Proefindeling voor 34 inch: alleen met ?proef in het adres. Zonder verandert er niets.
-if (new URLSearchParams(location.search).has('proef')) import('../proef/scherm.js').then((m) => m.schikIn([document.getElementById('m-verbruik'), document.getElementById('m-loon'), document.getElementById('m-sparen'), document.getElementById('m-sport')]));
+if (new URLSearchParams(location.search).has('proef')) import('../proef/scherm.js').then((m) => m.schikIn([document.getElementById('m-verbruik'), document.getElementById('m-loon'), document.getElementById('m-sparen'), document.getElementById('m-uitgaven'), document.getElementById('m-sport')]));
 
 if ('serviceWorker' in navigator && !DEMO) {
   // Nieuwe versie geïnstalleerd: één keer herladen zodat je meteen de nieuwste app ziet.

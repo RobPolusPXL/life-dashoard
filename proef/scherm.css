@@ -1,7 +1,7 @@
 /* PROEF, enkel met ?proef: zie scherm.js */
 @media (min-width: 1900px) and (min-aspect-ratio: 19/10) {
-  main:has(:is(#m-verbruik, #m-loon, #m-sparen, #m-sport):not([hidden]) > .vol) { max-width: none; margin: 0; padding: 24px 24px 24px 290px; box-sizing: border-box; }
-  #m-verbruik, #m-loon:has(> .vol), #m-sparen:has(> .vol), #m-sport:has(> .vol) { gap: 18px; }
+  main:has(:is(#m-verbruik, #m-loon, #m-sparen, #m-uitgaven, #m-sport):not([hidden]) > .vol) { max-width: none; margin: 0; padding: 24px 24px 24px 290px; box-sizing: border-box; }
+  #m-verbruik, #m-loon:has(> .vol), #m-sparen:has(> .vol), #m-uitgaven:has(> .vol), #m-sport:has(> .vol) { gap: 18px; }
   .bovenrij { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 36px; }
   .vol { display: flex; gap: 16px; align-items: stretch; }
   .vol .kol { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
@@ -38,7 +38,7 @@
   .vol [data-id="drukste"] .conclusies { grid-template-columns: minmax(0, 1fr); }
   .vol [data-id="jaren"] .ringen { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 16px; justify-content: stretch; }
   .vol .vv-rij { grid-template-columns: minmax(0, 1fr); }
-  body:has(:is(#m-verbruik, #m-loon, #m-sparen, #m-sport):not([hidden]) > .vol) nav { zoom: 1.15; }
+  body:has(:is(#m-verbruik, #m-loon, #m-sparen, #m-uitgaven, #m-sport):not([hidden]) > .vol) nav { zoom: 1.15; }
   .bovenrij { zoom: 1.2; }
   .vol { gap: 28px; }
   .vol .onderwerp { margin: 0 0 -4px; font: 600 17px 'Space Grotesk', Inter, sans-serif; color: var(--tekst); }
@@ -107,14 +107,16 @@
   #m-sparen .vol .noot { font-size: 11px; } #m-sparen .vol details summary { font-size: 12.5px; padding: 2px 0; } #m-sparen .vol .tabel { font-size: 12px; }
 
   /* Sport, zelfde maten */
-  #m-sport .bovenrij { min-height: 72.84px; }
-  #m-sport .vol .kol > .tegels { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 12px; }
-  #m-sport .vol .tegel { padding: 9px 12px; gap: 1px; } #m-sport .vol :is(.tw, .tegel.hoofd .tw) { font-size: 21px; line-height: inherit; letter-spacing: 0; } #m-sport .vol .td { font-size: 11px; }
-  #m-sport .vol .kaart { padding: 14px 16px; gap: 8px; } #m-sport .vol .groot { font-size: 24px; line-height: 1.2; }
-  #m-sport .vol :is(.tabel, .lijst) { font-size: 12px; } #m-sport .vol .tabel thead th { font-size: 11px; } #m-sport .vol .tabel :is(th, td) { padding-top: 3px; padding-bottom: 3px; }
-  #m-sport .vol .lijst :is(th, td) { padding-top: 5px; padding-bottom: 5px; } #m-sport .vol .lijst small, #m-sport .vol .noot, #m-sport .vol .bladeren { font-size: 11px; } #m-sport .vol .bladeren .knop { padding: 4px 12px; font-size: 11.5px; }
-  #m-sport .vol .g-balken { gap: 2px; } #m-sport .vol .g-brij { padding: 1px 0; } #m-sport .vol .vult .g-balken .g-bbak { height: 13px; } #m-sport .vol .g-brij > :is(span, b) { font-size: 12px; line-height: 15px; }
-  #m-sport .vol .vult .g-vlak { flex-basis: 84px; min-height: 84px; }
+  :is(#m-sport, #m-uitgaven) .bovenrij { min-height: 72.84px; }
+  :is(#m-sport, #m-uitgaven) .vol .kol > .tegels { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 12px; }
+  :is(#m-sport, #m-uitgaven) .vol .tegel { padding: 9px 12px; gap: 1px; } :is(#m-sport, #m-uitgaven) .vol :is(.tw, .tegel.hoofd .tw) { font-size: 21px; line-height: inherit; letter-spacing: 0; } :is(#m-sport, #m-uitgaven) .vol .td { font-size: 11px; }
+  :is(#m-sport, #m-uitgaven) .vol .kaart { padding: 14px 16px; gap: 8px; } :is(#m-sport, #m-uitgaven) .vol .groot { font-size: 24px; line-height: 1.2; }
+  :is(#m-sport, #m-uitgaven) .vol :is(.tabel, .lijst) { font-size: 12px; } :is(#m-sport, #m-uitgaven) .vol .tabel thead th { font-size: 11px; } :is(#m-sport, #m-uitgaven) .vol .tabel :is(th, td) { padding-top: 3px; padding-bottom: 3px; }
+  :is(#m-sport, #m-uitgaven) .vol .lijst :is(th, td) { padding-top: 5px; padding-bottom: 5px; } :is(#m-sport, #m-uitgaven) .vol .lijst small, :is(#m-sport, #m-uitgaven) .vol .noot, :is(#m-sport, #m-uitgaven) .vol .bladeren { font-size: 11px; } :is(#m-sport, #m-uitgaven) .vol .bladeren .knop { padding: 4px 12px; font-size: 11.5px; }
+  :is(#m-sport, #m-uitgaven) .vol .g-balken { gap: 2px; } :is(#m-sport, #m-uitgaven) .vol .g-brij { padding: 1px 0; } :is(#m-sport, #m-uitgaven) .vol .vult .g-balken .g-bbak { height: 13px; } :is(#m-sport, #m-uitgaven) .vol .g-brij > :is(span, b) { font-size: 12px; line-height: 15px; }
+  :is(#m-sport, #m-uitgaven) .vol .vult .g-vlak { flex-basis: 84px; min-height: 84px; }
+  #m-uitgaven .vol .kol > .tegels { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  #m-uitgaven .vol .cats { flex: 1; justify-content: space-around; } #m-uitgaven .vol .cats button { font-size: 12px; grid-template-columns: 130px minmax(0, 1fr) 56px 32px; min-height: 0; } #m-uitgaven .vol .bladeren { margin-top: auto; } #m-uitgaven .vol .tabel small:not(.smal) { display: inline; font-size: 11px; margin-left: 6px; }
   /* Eén activiteit: kaart, verloop en rondes naast elkaar over de hele hoogte */
   main:has(.act-detail) { max-width: none; margin: 0; padding: 24px 24px 24px 290px; box-sizing: border-box; }
   body:has(.act-detail) nav { zoom: 1.15; }
