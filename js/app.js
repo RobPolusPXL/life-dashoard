@@ -9,29 +9,35 @@ import * as loon from '../loon/js/app.js';
 import * as sparen from '../sparen/js/app.js';
 
 const ONDERDELEN = {
-  '': { mod: overzicht, el: 'm-overzicht', titel: 'Overzicht', sub: [] },
-  verbruik: { mod: verbruik, el: 'm-verbruik', titel: 'Verbruik', sub: [['', 'Thuis'], ['stroom', 'Stroom'], ['gas', 'Gas'], ['water', 'Water'], ['kosten', 'Kosten']] },
-  loon: { mod: loon, el: 'm-loon', titel: 'Loon', sub: [['', 'Per maand'], ['jaren', 'Jaren'], ['werk', 'Werk']] },
-  sparen: { mod: sparen, el: 'm-sparen', titel: 'Sparen', sub: [] },
-  gegevens: { mod: gegevens, el: 'm-gegevens', titel: 'Gegevens', sub: [['#/gegevens', 'Inladen'], ['#/verbruik/import', 'Verbruik'], ['#/loon/gegevens', 'Loon'], ['#/sparen/gegevens', 'Sparen']] },
+  '': { mod: overzicht, el: 'm-overzicht', titel: 'Overzicht' },
+  verbruik: { mod: verbruik, el: 'm-verbruik', titel: 'Verbruik' },
+  loon: { mod: loon, el: 'm-loon', titel: 'Loon' },
+  sparen: { mod: sparen, el: 'm-sparen', titel: 'Sparen' },
+  gegevens: { mod: gegevens, el: 'm-gegevens', titel: 'Gegevens' },
 };
 const $nav = document.querySelector('nav'), $sub = document.getElementById('subnav'), $login = document.getElementById('login');
 let user = null, gestart = false, fout = null;
 
 const deel = () => { const [, a = '', b = ''] = location.hash.replace(/^#/, '').split('/'); return ONDERDELEN[a] ? [a, b] : ['', '']; };
 
+// Het menu: groepen met hun pagina's. Op de computer staan ze altijd open, op gsm staat de groep die je bekijkt bovenaan.
+const MENU = {
+  overzicht: [],
+  verbruik: [['#/verbruik', 'Thuis'], ['#/verbruik/stroom', 'Stroom'], ['#/verbruik/gas', 'Gas'], ['#/verbruik/water', 'Water'], ['#/verbruik/kosten', 'Kosten']],
+  financien: [['#/loon', 'Loon per maand'], ['#/loon/jaren', 'Loon per jaar'], ['#/loon/werk', 'Werk'], ['#/sparen', 'Sparen']],
+  gegevens: [['#/gegevens', 'Inladen'], ['#/verbruik/import', 'Verbruik'], ['#/loon/gegevens', 'Loon'], ['#/sparen/gegevens', 'Sparen']],
+};
 function menu(a, b) {
-  // Schermen zonder eigen menupunt (een fiche, een jaar) horen bij het eerste punt.
-  // De gegevens van elk onderdeel staan samen onder Gegevens.
-  if (ONDERDELEN.gegevens.sub.some(([s]) => s === location.hash)) a = 'gegevens';
-  const sub = ONDERDELEN[a].sub, eigen = a === 'gegevens', actiefSub = eigen ? (sub.some(([s]) => s === location.hash) ? location.hash : '#/gegevens') : sub.some(([s]) => s === b) ? b : '';
-  const links = sub.map(([s, naam]) => `<a href="${eigen ? s : `#/${a}${s ? `/${s}` : ''}`}"${s === actiefSub ? ' class="actief" aria-current="page"' : ''}>${naam}</a>`).join('');
+  const alle = Object.values(MENU).flat().map(([h]) => h);
+  // Schermen zonder eigen menupunt (een fiche, een jaar) horen bij het eerste punt van hun onderdeel.
+  const hier = alle.includes(`#/${a}/${b}`) ? `#/${a}/${b}` : `#/${a}`;
+  const groep = Object.keys(MENU).find((g) => MENU[g].some(([h]) => h === hier)) ?? 'overzicht';
+  const links = (g) => MENU[g].map(([h, naam]) => `<a href="${h}"${h === hier ? ' class="actief" aria-current="page"' : ''}>${naam}</a>`).join('');
   document.querySelectorAll('nav [data-deel]').forEach((g) => {
-    const aan = g.dataset.deel === a;
-    g.querySelector('a').classList.toggle('actief', aan);
-    g.querySelector('.sub-menu').innerHTML = aan ? links : '';
+    g.querySelector('a').classList.toggle('actief', g.dataset.deel === groep);
+    g.querySelector('.sub-menu').innerHTML = links(g.dataset.deel);
   });
-  $sub.innerHTML = links; $sub.hidden = !links;
+  $sub.innerHTML = links(groep); $sub.hidden = !MENU[groep].length;
   $sub.querySelector('.actief')?.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 
