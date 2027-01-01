@@ -12,7 +12,7 @@ const INDELING = {
   '#/verbruik': [[1.15, 'Laatste dagen', '+.tegels', '+week'], [0.8, 'Dit jaar', '+ringen'], [1.15, 'Kosten', '+kosten12', '+prognose', '+contractstatus']],
   '#/verbruik/stroom': [JAAR, DAG, [1, 'Pieken en vaste verbruikers', '+piek', 'drukste', 'sluip', 'dagnacht']],
   '#/verbruik/gas': [JAAR, DAG, [1, 'Buiten', '+temp']],
-  '#/verbruik/water': [[1, ...JAAR.slice(1)], [1.25, ...DAG.slice(1)], [1, 'Lek, personen en kosten', 'lek', 'persoon', '+wkost']],
+  '#/verbruik/water': [JAAR, DAG, [1, 'Lek, personen en kosten', 'lek', 'persoon', '+wkost']],
   '#/verbruik/kosten': [[1.5, 'Gekozen periode', '+kmaand', 'split'], [1, 'Over de jaren', '+kjaar'], [1, 'Afrekening en contract', 'prognose', 'vastvar', '.los']],
 };
 const MELDING = ['lekalarm', 'herinnering', 'contractstatus']; // vragen ze aandacht, dan bovenaan
@@ -73,19 +73,22 @@ function pasTe(vol, z, hoog) {
   for (const k of vol.querySelectorAll('.kaart, .tegel, .scroll, .heat')) if (k.scrollWidth > k.clientWidth + 1) return false;
   return true;
 }
-// Stroom is het sjabloon: Gas neemt vergroting en kaarthoogtes van Stroom over, zodat niets verspringt.
+const VOLGERS = ['#/verbruik/gas', '#/verbruik/water'];
+// Stroom is het sjabloon: Gas en Water nemen vergroting en kaarthoogtes van Stroom over, zodat niets verspringt.
 const GEDEELD = ['maand', 'jaren', 'jaar', 'uur', 'dagprofiel'];
 const sleutel = () => `proef-stroom-${innerWidth}x${innerHeight}`;
 function bewaarMaat(vol, z) {
   const maat = { z };
   for (const id of GEDEELD) { const k = vol.querySelector(`[data-id="${id}"]`); if (k) maat[id] = k.getBoundingClientRect().height / z; }
+  const zinnen = vol.querySelector('[data-id="dagprofiel"] .conclusies');
+  if (zinnen) maat.zinnen = zinnen.getBoundingClientRect().height / z;
   try { localStorage.setItem(sleutel(), JSON.stringify(maat)); } catch { /* dan de berekende maat */ }
 }
 function stroomMaat(hoog) {
   try { const m = JSON.parse(localStorage.getItem(sleutel())); if (m?.z && m.maand && m.uur) return m; } catch { /* geen opslag */ }
   // Stroom nog niet geopend op dit venster: bereken wat Stroom zou nemen.
   const z = Math.max(0.85, Math.min(1.4, Math.floor((innerHeight - 345) * 0.0316) / 20)), T = hoog / z - 33.2 - 16;
-  return { z, maand: T / 2, jaren: T / 2, jaar: T / 2, uur: T / 2 + 26.2, dagprofiel: T / 2 - 26.2 };
+  return { z, maand: T / 2, jaren: T / 2, jaar: T / 2, uur: T / 2 + 26.2, dagprofiel: T / 2 - 26.2, zinnen: 132.7 };
 }
 function volgStroom(vol, hoog) {
   const m = stroomMaat(hoog);
@@ -94,13 +97,15 @@ function volgStroom(vol, hoog) {
     if (!vak || !m[id]) continue;
     vak.classList.add('vast'); vak.style.flexBasis = `${m[id]}px`;
   }
+  const zinnen = vol.querySelector('[data-id="dagprofiel"] .conclusies');
+  if (zinnen && m.zinnen) zinnen.style.minHeight = `${m.zinnen}px`; // grafiek erboven blijft even hoog
   return pasTe(vol, m.z, hoog) ? m.z : 0;
 }
 function vul(vol) {
   if (!vol.isConnected || !vol.clientWidth) return;
   const hoog = innerHeight - bovenkant(vol.parentElement) - vol.previousElementSibling.getBoundingClientRect().height - 18 - 24;
   const los = vol.classList.contains('losse');
-  const volgt = location.hash === '#/verbruik/gas' ? volgStroom(vol, hoog) : 0;
+  const volgt = VOLGERS.includes(location.hash) ? volgStroom(vol, hoog) : 0;
   if (!volgt) for (const k of vol.querySelectorAll('.vast')) { k.classList.remove('vast'); k.style.flexBasis = ''; }
   let z = volgt || (vol.classList.contains('thuis') ? 1.9 : 1.4);
   const min = 0.85;
@@ -120,6 +125,18 @@ function schik(el) {
   boven.className = 'bovenrij'; boven.append(...kop);
   for (const k of [...kaarten]) if (MELDING.includes(k.dataset.id) && k.matches('.let-op')) { boven.append(k); kaarten.splice(kaarten.indexOf(k), 1); }
   const plan = indelingVoor(location.hash);
+  // Water: de vergelijking met vorige jaren heeft al haar vaste plaats, ook zolang er nog geen metingen voor zijn.
+  if (location.hash === '#/verbruik/water') {
+    const jaar = Math.max(...[...el.querySelectorAll('[data-actie="jaar-water"]')].map((c) => Number(c.dataset.waarde)));
+    const leeg = (id, naam, zin) => {
+      if (kaarten.some((k) => k.dataset.id === id)) return;
+      const k = Object.assign(document.createElement('section'), { className: 'kaart' });
+      k.dataset.id = id; k.innerHTML = `<div class="kaart-kop"><h2>${naam}</h2></div><p class="uitleg">${zin}</p>`;
+      kaarten.push(k);
+    };
+    leeg('jaren', `${jaar} tegen vorige jaren`, 'Verschijnt zodra dezelfde periode ook in een vorig jaar gemeten is.');
+    leeg('jaar', 'Per jaar', 'Verschijnt zodra er metingen zijn van twee jaren.');
+  }
   // Gas: de zin over de buitentemperatuur hoort bij de kaart Buitentemperatuur.
   if (location.hash === '#/verbruik/gas') {
     const zin = [...el.querySelectorAll('[data-id="dagprofiel"] .conclusies li')].find((l) => l.textContent.startsWith('Buiten was'));
