@@ -39,7 +39,7 @@ export function activiteit($view, a, d) {
     d?.best ? kaart('Beste vermogen', `<div class="beste">${Object.entries(d.best).map(([s, w]) => `<div><span>${duurNaam(+s)}</span><b>${nf(w)}</b></div>`).join('')}</div>`, { sub: 'watt' }) : ''].join('');
   const kols = [links, midden, rechts].filter(Boolean);
 
-  $view.innerHTML = `<div class="act-detail"><header class="kop rij">${terugKnop('#/sport')}<div><p class="sub">${GROEP[gr].naam} · ${datum(a.d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}, ${a.d.slice(11, 16)}${a.p ? ` · ${esc(a.p)}` : ''}</p><h1>${esc(a.n ?? GROEP[gr].naam)}</h1></div></header>
+  $view.innerHTML = `<div class="act-detail"><header class="kop rij">${terugKnop('#/sport')}<div><p class="sub">${GROEP[gr].naam} · ${datum(a.d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}, ${a.d.slice(11, 16)}${a.p ? ` · ${esc(a.p)}` : ''}</p><h1>${esc(a.n ?? GROEP[gr].naam)}<button type="button" class="potlood" data-hernoem="${a.id}" aria-label="Naam wijzigen" title="Naam wijzigen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13.5 6.5l4 4"/></svg></button></h1></div></header>
     <div class="cijfers">${cijfers.map(([l, w, e]) => `<div><span>${l}</span><b>${w}${e ? `<small>${e}</small>` : ''}</b></div>`).join('')}</div>
     ${!d ? '<p class="noot">De details van deze activiteit zijn nog niet opgehaald. Dat gebeurt in de komende nachten.</p>' : !n ? '<p class="noot">Garmin heeft van deze activiteit geen meetpunten.</p>' : ''}
     <div class="drie k${kols.length}">${kols.map((k) => `<div class="kolom">${k}</div>`).join('')}</div></div>`;

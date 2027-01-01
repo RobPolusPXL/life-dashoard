@@ -4,10 +4,15 @@ import { gewijzigd } from '../../js/kern.js';
 import { kaart, raster, tegels } from '../../js/ui.js';
 import { kolommen, balken, lijn } from '../../js/charts.js';
 import { activiteit } from './activiteit.js';
+import { records } from './records.js';
+import { leesStrava, zoekNamen } from './strava.js';
 import { esc, nf, duur, GROEP, groepVan, datum } from './basis.js';
 
 const $view = document.getElementById('m-sport');
-const state = { user: null, lijst: null, gewicht: {}, status: null, fout: null, jaar: null, groep: '', maat: 'km', blad: 0, details: new Map() };
+const state = { user: null, lijst: null, gewicht: {}, status: null, fout: null, jaar: null, groep: '', maat: 'km', blad: 0, details: new Map(), records: {}, namen: {}, hand: {}, uit: {}, melding: '', import: null, rec: { groep: '', jaar: '', maat: 'km' } };
+// Volgorde: wat je zelf aanpaste, dan Strava, dan Garmin (a.g)
+const geefNamen = () => { for (const a of state.lijst) { a.g ??= a.n ?? ''; a.n = state.hand[a.id] ?? state.namen[a.id] ?? (a.g || undefined); } };
+const bewaarKeuzes = () => store.bewaarKeuzes(state.user, state);
 const MND = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
 const MND_VOL = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
 const MAAT = {
@@ -86,32 +91,76 @@ async function toonActiviteit(id) {
 }
 
 function render() {
-  const m = location.hash.match(/^#\/sport(?:\/(\d+))?$/);
+  const m = location.hash.match(/^#\/sport(?:\/(\d+|records))?$/);
   if (!m) return;
   if (!state.lijst) { $view.innerHTML = `<p class="laden">${state.fout ? esc(state.fout) : 'Laden…'}</p>`; return; }
-  if (m[1]) toonActiviteit(m[1]); else {
-    $view.innerHTML = overzicht();
+  if (m[1] && m[1] !== 'records') toonActiviteit(m[1]); else {
+    $view.innerHTML = m[1] && state.lijst.length ? records(state) : overzicht();
     // Smal scherm: het gekozen jaar en de gekozen sport in beeld schuiven
     $view.querySelectorAll('.jaren').forEach((r) => { const k = r.querySelector('.aan'); if (k) r.scrollLeft = k.offsetLeft - r.offsetLeft - (r.clientWidth - k.offsetWidth) / 2; });
   }
 }
 $view.addEventListener('click', (e) => {
   const t = e.target.closest('button'), rij = e.target.closest('[data-href]');
-  if (rij && !e.target.closest('a')) { location.hash = rij.dataset.href; return; }
+  if (rij && !e.target.closest('a, button')) { location.hash = rij.dataset.href; return; }
+  if (t?.dataset.hernoem) { hernoem(t.dataset.hernoem); return; }
   if (!t || t.closest('.act-detail')) return;
-  const y = scrollY;
+  const y = scrollY, d = t.dataset;
+  if (d.weg || d.terug) { const k = state.top; telt(k, d.weg ? [...(state.uit[k] ?? []), +d.weg] : []); return; }
+  if (d.rmaat || d.rgroep || d.rjaar != null) {
+    if (d.rmaat) state.rec.maat = d.rmaat; if (d.rgroep) state.rec.groep = d.rgroep; if (d.rjaar != null) state.rec.jaar = d.rjaar;
+    render(); scrollTo(0, y);
+    const top = $view.querySelector('.top10'), r = top?.getBoundingClientRect(); // uit beeld: ernaartoe
+    if (d.rmaat && r && (r.top > innerHeight - 160 || r.bottom < 80)) top.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
   if (t.dataset.jaar) { state.jaar = +t.dataset.jaar; state.blad = 0; } else if (t.dataset.groep != null) { state.groep = t.dataset.groep; state.blad = 0; }
   else if (t.dataset.maat) state.maat = t.dataset.maat; else if (t.dataset.blad) state.blad = +t.dataset.blad; else return;
   render(); scrollTo(0, y);
 });
 
+async function telt(k, lijst) {
+  const oud = state.uit, y = scrollY;
+  state.uit = { ...state.uit, [k]: lijst }; state.melding = ''; render(); scrollTo(0, y);
+  try { await bewaarKeuzes(); } catch (e) { state.uit = oud; state.melding = `Opslaan mislukt: ${e.message}`; render(); scrollTo(0, y); }
+}
+async function hernoem(id) {
+  const a = state.lijst.find((x) => String(x.id) === id), naam = window.prompt('Naam van deze activiteit (leeg = de oorspronkelijke naam):', a.n ?? '');
+  if (naam === null) return;
+  const oud = state.hand, hand = { ...oud }; if (naam.trim()) hand[id] = naam.trim().slice(0, 120); else delete hand[id];
+  state.hand = hand; geefNamen(); render();
+  try { await bewaarKeuzes(); } catch (e) { state.hand = oud; geefNamen(); render(); $view.querySelector('h1')?.insertAdjacentHTML('afterend', `<p class="slecht">Opslaan mislukt: ${esc(e.message)}</p>`); }
+}
+
+// ---------- Inladen: namen uit het archief van Strava (centrale pagina Gegevens) ----------
+export async function inlezen(bestanden) {
+  const uit = []; let namen = { ...state.namen }, anders = 0;
+  for (const f of bestanden) {
+    try {
+      const s = await leesStrava(f), r = zoekNamen(state.lijst, s); let n = 0;
+      for (const a of state.lijst) { const nw = r.namen[a.id]; if (nw && nw !== (namen[a.id] ?? a.g)) { namen[a.id] = nw; n++; } }
+      anders += n;
+      uit.push({ naam: f.name, soort: 'Namen uit Strava', ok: n > 0, uitleg: `${nf(r.gevonden)} van ${nf(s.length)} activiteiten teruggevonden bij Garmin, ${nf(n)} met een andere naam` });
+    } catch (err) { uit.push({ naam: f.name, fout: err.message }); }
+  }
+  state.import = anders ? { namen, anders } : null;
+  return uit;
+}
+export async function bewaarIngelezen() {
+  if (!state.import) return '';
+  const { namen, anders } = state.import;
+  await store.bewaarKeuzes(state.user, { namen, hand: state.hand, uit: state.uit });
+  Object.assign(state, { namen, import: null }); geefNamen();
+  return `Sport: ${nf(anders)} namen aangepast.`;
+}
+
 // ---------- Voor de schil ----------
 export const toon = render;
 export const samenvatting = () => ({ klaar: !!state.lijst || !!state.fout, fout: state.fout, leeg: !state.lijst?.length });
 export async function gebruiker(u) {
-  Object.assign(state, { user: u, lijst: null, gewicht: {}, status: null, fout: null, details: new Map() });
+  Object.assign(state, { user: u, lijst: null, gewicht: {}, status: null, fout: null, details: new Map(), records: {}, namen: {}, hand: {}, uit: {}, melding: '', import: null });
   if (!u) return;
-  try { const d = await store.laad(u); if (state.user === u) Object.assign(state, d); }
+  try { const [d, k] = await Promise.all([store.laad(u), store.laadKeuzes(u)]); if (state.user === u) { Object.assign(state, d, { namen: k.namen ?? {}, hand: k.hand ?? {}, uit: k.uit ?? {} }); geefNamen(); } }
   catch (e) { state.fout = `Sport laden mislukt: ${e.message}`; }
   render(); gewijzigd();
 }

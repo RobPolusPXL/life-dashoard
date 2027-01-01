@@ -6,17 +6,20 @@ import * as sparen from '../sparen/js/app.js';
 import * as uitgaven from '../uitgaven/js/app.js';
 import { isKredietkaart } from '../uitgaven/js/lezen.js';
 import { leesItems } from '../loon/js/loonfiche.js';
+import * as sport from '../sport/js/app.js';
+import { herkent as isStrava } from '../sport/js/strava.js';
 import { isWater } from '../verbruik/js/water.js';
 
 const $view = document.getElementById('m-gegevens');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const state = { lijst: [], bezig: '', melding: [] };
-const DELEN = [[verbruik, 'Verbruik'], [loon, 'Loon'], [sparen, 'Sparen'], [uitgaven, 'Uitgaven']];
+const DELEN = [[verbruik, 'Verbruik'], [loon, 'Loon'], [sparen, 'Sparen'], [uitgaven, 'Uitgaven'], [sport, 'Sport']];
 
 // Kijkt naar de inhoud, niet naar de naam: een PDF is van bpost of van de kredietkaart, een CSV herken je aan de kolommen.
 async function hoortBij(f) {
   const begin = await f.slice(0, 4096).text();
   if (begin.startsWith('%PDF-')) return isKredietkaart(await leesItems(f).catch(() => [])) ? uitgaven : loon;
+  if (begin.startsWith('PK\x03\x04') || isStrava(begin)) return sport;
   const kop = begin.replace(/^\uFEFF/, '').split(/\r?\n/)[0];
   if (isWater(begin) || (/Van \(datum\)/.test(kop) && /Register/.test(kop))) return verbruik;
   if (sparen.herkent(begin)) return sparen;
@@ -35,7 +38,7 @@ async function lees(bestanden) {
     if (fs.length && (!s.klaar || s.fout)) uit.push(...fs.map((f) => ({ naam: f.name, fout: `De gegevens van ${naam} zijn nog niet geladen. Probeer het opnieuw.` })));
     else if (s.klaar && !s.fout) uit.push(...await m.inlezen(fs));
   }
-  uit.push(...onbekend.map((f) => ({ naam: f.name, fout: 'Niet herkend. De app kent exports van Fluvius en je waterbedrijf, PDF\'s uit bpost4me, een CSV van je spaarrekening en het afschrift van je KBC-Kredietkaart.' })));
+  uit.push(...onbekend.map((f) => ({ naam: f.name, fout: 'Niet herkend. De app kent exports van Fluvius en je waterbedrijf, PDF\'s uit bpost4me, een CSV van je spaarrekening, het afschrift van je KBC-Kredietkaart en je archief van Strava.' })));
   Object.assign(state, { lijst: uit, bezig: '' }); toon();
 }
 
@@ -58,7 +61,7 @@ export function toon() {
   $view.innerHTML = `<header class="kop"><h1>Gegevens</h1></header>
     ${kaart('Bestanden inladen', `<div class="neerzet">
         <p>Zet al je bestanden hier neer, door elkaar. De app herkent zelf wat het is.</p>
-        <label class="knop primair">Bestanden kiezen<input id="alle-bestanden" type="file" accept=".csv,text/csv,application/pdf,.pdf,.jpg,.jpeg,image/jpeg" multiple hidden></label>
+        <label class="knop primair">Bestanden kiezen<input id="alle-bestanden" type="file" accept=".csv,text/csv,.zip,application/zip,application/pdf,.pdf,.jpg,.jpeg,image/jpeg" multiple hidden></label>
       </div>
       ${state.lijst.length ? `<ul class="import herkend">${state.lijst.map(rij).join('')}</ul>` : ''}
       ${n ? `<button type="button" class="knop primair" id="alles-opslaan"${state.bezig ? ' disabled' : ''}>${n} ${n === 1 ? 'bestand' : 'bestanden'} opslaan</button>` : ''}
@@ -69,7 +72,8 @@ export function toon() {
       <tr><th>Water</th><td>Klantenportaal van je waterbedrijf → Evolutie van je waterverbruik → CSV <b>per uur</b>, vanaf je laatste export (maximaal 6 maanden terug)</td></tr>
       <tr><th>Loon</th><td>Loonfiches, weddefiches en time statements (PDF) uit bpost4me, ook oude fiches met de extensie .JPG</td></tr>
       <tr><th>Sparen</th><td>CSV van je spaarrekening met de kolommen datum, bedrag en saldo</td></tr>
-      <tr><th>Uitgaven</th><td>Afschrift van je KBC-Kredietkaart als PDF</td></tr></table>
+      <tr><th>Uitgaven</th><td>Afschrift van je KBC-Kredietkaart als PDF</td></tr>
+      <tr><th>Sport</th><td>Komt elke nacht vanzelf van Garmin. Voor de namen uit Strava: strava.com → Instellingen → Mijn account → Download je account. Je krijgt een mail met een zip-bestand, zet dat hier</td></tr></table>
       <p class="noot">Alles wordt in je browser gelezen. Wat je opnieuw inlaadt, overschrijft de vorige versie en komt er niet dubbel in. Adressen, rekeningnummers, namen en je rijksregisternummer worden niet bewaard.</p>`)}`;
 }
 

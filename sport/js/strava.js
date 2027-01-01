@@ -1,0 +1,70 @@
+// Leest de namen uit het archief van Strava (activities.csv, of het hele zip-bestand) en zoekt er de Garmin-activiteit bij.
+
+function csv(tekst, maxRijen = Infinity) {
+  const rijen = []; let rij = [], v = '', q = false;
+  for (let i = 0; i < tekst.length; i++) {
+    const c = tekst[i];
+    if (q) { if (c === '"') { if (tekst[i + 1] === '"') { v += '"'; i++; } else q = false; } else v += c; }
+    else if (c === '"') q = true; else if (c === ',') { rij.push(v); v = ''; }
+    else if (c === '\n') { rij.push(v.replace(/\r$/, '')); rijen.push(rij); rij = []; v = ''; if (rijen.length >= maxRijen) return rijen; } else v += c;
+  }
+  if (v || rij.length) { rij.push(v); rijen.push(rij); }
+  return rijen;
+}
+const MND = { jan: 0, feb: 1, mar: 2, mrt: 2, maa: 2, apr: 3, may: 4, mei: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, okt: 9, nov: 10, dec: 11 };
+// "Dec 30, 2026, 5:38:01 AM" of "30 dec 2026 05:38:01", altijd in UTC
+export function tijdstip(s) {
+  const m = s.toLowerCase().match(/[a-z]{3,}/)?.[0].slice(0, 3), j = s.match(/\b(20\d\d|19\d\d)\b/)?.[1], u = s.match(/(\d{1,2}):(\d\d)(?::(\d\d))?\s*([ap])?/i);
+  const d = s.replace(/\d{1,2}:\d\d.*/, '').match(/\b(\d{1,2})\b/)?.[1];
+  if (!(m in MND) || !j || !u || !d) return NaN;
+  return Date.UTC(+j, MND[m], +d, u[4] ? (+u[1] % 12) + (/p/i.test(u[4]) ? 12 : 0) : +u[1], +u[2], +(u[3] ?? 0));
+}
+// De kolomtitels staan in de taal van je account; de eerste kolommen staan altijd in dezelfde volgorde: id, datum, naam, soort.
+export const herkent = (begin) => { const [kop, r] = csv(begin.replace(/^\uFEFF/, ''), 2); return kop?.length >= 12 && /a[ck]tivi/i.test(kop.slice(0, 4).join(' ')) && /^\d+$/.test(r?.[0] ?? '') && !Number.isNaN(tijdstip(r[1] ?? '')); };
+
+async function uitZip(f) {
+  // Alleen de inhoudsopgave achteraan en het ene bestand worden gelezen, zodat ook een groot archief snel gaat.
+  const staart = new Uint8Array(await f.slice(Math.max(0, f.size - 66000)).arrayBuffer()), dv = new DataView(staart.buffer);
+  let e = staart.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('Dit zip-bestand is niet volledig.');
+  const begin = dv.getUint32(e + 16, true), lang = dv.getUint32(e + 12, true);
+  if (begin === 0xffffffff) throw new Error('Dit archief is te groot om in één keer te lezen. Pak het uit en zet activities.csv hier.');
+  const c = new DataView(await f.slice(begin, begin + lang).arrayBuffer());
+  for (let p = 0; p + 46 <= c.byteLength && c.getUint32(p, true) === 0x02014b50;) {
+    const n = c.getUint16(p + 28, true), naam = new TextDecoder().decode(new Uint8Array(c.buffer, p + 46, n));
+    if (/(^|\/)activities\.csv$/i.test(naam)) {
+      const soort = c.getUint16(p + 10, true), groot = c.getUint32(p + 20, true), o = c.getUint32(p + 42, true), k = new DataView(await f.slice(o, o + 30).arrayBuffer());
+      const data = f.slice(o + 30 + k.getUint16(26, true) + k.getUint16(28, true)).slice(0, groot);
+      return new Response(soort === 8 ? data.stream().pipeThrough(new DecompressionStream('deflate-raw')) : data).text();
+    }
+    p += 46 + n + c.getUint16(p + 30, true) + c.getUint16(p + 32, true);
+  }
+  throw new Error('In dit zip-bestand zit geen activities.csv. Is dit je archief van Strava?');
+}
+export async function leesStrava(f) {
+  const t = (await f.slice(0, 4).text()).startsWith('PK') ? await uitZip(f) : await f.text();
+  const uit = csv(t.replace(/^\uFEFF/, '')).slice(1).map((r) => ({ t: tijdstip(r[1] ?? ''), n: (r[2] ?? '').trim(), km: parseFloat((r[6] ?? '').replace(',', '.')) })).filter((x) => x.n && !Number.isNaN(x.t));
+  if (!uit.length) throw new Error('Geen activiteiten gevonden in dit bestand.');
+  return uit;
+}
+
+const brussel = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Brussels', dateStyle: 'short', timeStyle: 'medium' });
+// Garmin geeft de plaatselijke tijd, Strava UTC. Op reis is het verschil anders dan thuis: elk verschil in hele kwartieren kan,
+// zolang de afstand klopt. Thuis (Belgische tijd) gaat voor.
+export function zoekNamen(garmin, strava) {
+  const g = garmin.map((a) => ({ a, t: Date.parse(`${a.d.replace(' ', 'T')}Z`) })).sort((x, y) => x.t - y.t), namen = {}, bezet = new Set();
+  const eerste = (t) => { let l = 0, h = g.length; while (l < h) { const m = (l + h) >> 1; if (g[m].t < t) l = m + 1; else h = m; } return l; };
+  let gevonden = 0;
+  for (const s of strava) {
+    const thuis = Date.parse(`${brussel.format(s.t).replace(' ', 'T')}Z`); let beste = null;
+    for (let i = eerste(s.t - 12.1 * 36e5); i < g.length && g[i].t <= s.t + 14.1 * 36e5; i++) {
+      const { a, t } = g[i]; if (bezet.has(a.id)) continue;
+      const bijThuis = Math.abs(t - thuis) <= 12e4, rest = Math.abs(t - s.t) % 9e5, kwartier = Math.min(rest, 9e5 - rest) <= 2e4;
+      const zelfdeKm = a.km > 0.1 && s.km > 0.1 && Math.abs(a.km - s.km) <= Math.max(0.15, a.km * 0.03);
+      const punten = bijThuis ? (zelfdeKm ? 3 : 2) : kwartier && zelfdeKm ? 1 : 0;
+      if (punten && (!beste || punten > beste.punten)) beste = { a, punten };
+    }
+    if (beste) { bezet.add(beste.a.id); gevonden++; namen[beste.a.id] = s.n; }
+  }
+  return { namen, gevonden };
+}
