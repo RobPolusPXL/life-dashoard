@@ -434,7 +434,7 @@ $view.addEventListener('click', async (e) => {
   const t = e.target.closest('button, [data-href], a[data-jaar], a[data-werkjaar]');
   if (!t) return;
   if (t.dataset.werkjaar) { state.werkJaar = +t.dataset.werkjaar; render(); return; }
-  if (t.dataset.jaar) { state.jaar = +t.dataset.jaar; if (t.dataset.naar) location.hash = t.dataset.naar; render(); if (t.tagName !== 'A') return; }
+  if (t.dataset.jaar) { state.jaar = +t.dataset.jaar; if (t.dataset.naar) location.hash = t.dataset.naar; else if (location.hash.startsWith('#/loon/jaar/')) { location.hash = `#/loon/jaar/${state.jaar}`; return; } render(); if (t.tagName !== 'A') return; }
   if (t.dataset.href && !e.target.closest('a')) {
     // Aanraakscherm: eerste tik toont de tooltip, tweede tik op hetzelfde element opent het
     if (tipStaat.aanwijzer === 'touch' && t.dataset.tip && tipStaat.doel !== t) { tipStaat.doel = t; return; }
