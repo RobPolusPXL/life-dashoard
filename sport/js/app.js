@@ -5,11 +5,13 @@ import { kaart, raster, tegels } from '../../js/ui.js';
 import { kolommen, balken, lijn } from '../../js/charts.js';
 import { activiteit } from './activiteit.js';
 import { records } from './records.js';
+import { lijstScherm, resultaat, LEEG } from './lijst.js';
 import { leesStrava, zoekNamen } from './strava.js';
 import { esc, nf, duur, GROEP, groepVan, datum, herstel } from './basis.js';
 
 const $view = document.getElementById('m-sport');
-const state = { user: null, alle: [], weg: [], toonWeg: false, lijst: null, gewicht: {}, status: null, fout: null, jaar: null, groep: '', maat: 'km', blad: 0, details: new Map(), records: {}, strava: {}, namen: {}, hand: {}, uit: {}, melding: '', import: null, rec: { groep: '', jaar: '', maat: 'km' } };
+const state = { user: null, alle: [], weg: [], toonWeg: false, lijst: null, gewicht: {}, status: null, fout: null, jaar: null, groep: '', maat: 'km', blad: 0, details: new Map(), records: {}, strava: {}, namen: {}, hand: {}, uit: {}, melding: '', import: null, rec: { groep: '', jaar: '', maat: 'km' }, f: { ...LEEG }, terug: '#/sport' };
+const perBladLijst = () => (matchMedia('(min-width:1900px) and (min-aspect-ratio:19/10)').matches && new URLSearchParams(location.search).has('proef') ? 24 : 25);
 // Volgorde: wat je zelf aanpaste, dan Strava, dan Garmin (a.g)
 const geefNamen = () => { for (const a of state.alle) { a.g ??= a.n ?? ''; a.n = state.hand[a.id] ?? state.strava[a.id] ?? state.namen[a.id] ?? (a.g || undefined); } };
 // Verwijderde activiteiten blijven in Firebase staan, maar tellen nergens mee. Zo komen ze 's nachts niet terug en kun je ze terugzetten.
@@ -78,7 +80,7 @@ function overzicht() {
       kaart(`${jaar} tegen vorige jaren`, balken([...jaren].reverse().slice(0, 10).map((j) => ({ label: String(j), gedimd: j !== jaar, waarden: { v: som(tm(J(j)), M.van) } })), [{ k: 'v', naam: `${M.naam}${lopend ? ' tot en met vandaag' : ' hele jaar'}`, kleur: state.groep ? GROEP[state.groep].kleur : '#338ced' }], { fmt: M.fmt })),
       kaart('Per jaar', kolommen(jaren.map((j) => (innerWidth < 700 && jaren.length > 8 ? `'${String(j).slice(2)}` : String(j))), reeksen(perJaar), { fmt: M.fmt, asFmt: M.as, tipKop: jaren.map(String), tipExtra: perJaar.map(aantal), topLabel: jaren.length <= 12 ? perJaar.map((l) => kort(som(l, M.van))) : null }) + (zonder ? `<p class="noot">${zonder} ${zonder === 1 ? 'activiteit heeft' : 'activiteiten hebben'} geen juiste datum en ${zonder === 1 ? 'telt' : 'tellen'} hier niet mee.</p>` : ''), { sub: M.naam.toLowerCase() }),
       kaart(`Activiteiten in ${jaar}`, `<div class="scroll"><table class="tabel act"><thead><tr><th>Datum</th><th>Naam</th><th>km</th><th>Tijd</th><th>km/u</th><th>bpm</th></tr></thead><tbody>${rijen.map((a) => `<tr data-href="#/sport/${a.id}"><th>${+a.d.slice(8, 10)} ${MND[+a.d.slice(5, 7) - 1]}</th><td><i class="stip" style="background:${GROEP[groepVan(a)].kleur}"></i><a href="#/sport/${a.id}">${esc(a.n ?? GROEP[groepVan(a)].naam)}</a></td><td>${a.km ? nf(a.km, 1) : ''}</td><td>${duur(a.t)}</td><td>${a.km && a.v ? nf(a.v, 1) : ''}</td><td>${a.hr ?? ''}</td></tr>`).join('')}</tbody></table></div>
-        ${bladen > 1 ? `<div class="bladeren"><button type="button" class="knop" data-blad="${blad - 1}"${blad ? '' : ' disabled'}>Nieuwer</button><span>${blad + 1} van ${bladen}</span><button type="button" class="knop" data-blad="${blad + 1}"${blad < bladen - 1 ? '' : ' disabled'}>Ouder</button></div>` : ''}${wegLijst}${state.melding ? `<p class="slecht">${esc(state.melding)}</p>` : ''}`, { breed: true, sub: aantal(y) }),
+        ${bladen > 1 ? `<div class="bladeren"><button type="button" class="knop" data-blad="${blad - 1}"${blad ? '' : ' disabled'}>Nieuwer</button><span>${blad + 1} van ${bladen}</span><button type="button" class="knop" data-blad="${blad + 1}"${blad < bladen - 1 ? '' : ' disabled'}>Ouder</button></div>` : ''}${wegLijst}${state.melding ? `<p class="slecht">${esc(state.melding)}</p>` : ''}`, { breed: true, sub: `${aantal(y)} · <a href="#/sport/activiteiten">zoeken en filteren</a>` }),
       kaart('Per sport', `<table class="lijst">${perSport.map(({ g: k, l }) => `<tr><th><i class="stip" style="background:${GROEP[k].kleur}"></i>${GROEP[k].naam}<small>${aantal(l)}</small></th><td>${som(l, MAAT.km.van) ? `${MAAT.km.fmt(som(l, MAAT.km.van))} · ` : ''}${MAAT.t.fmt(som(l, MAAT.t.van))}</td></tr>`).join('')}</table>`, { sub: String(jaar) }),
       kaart('Gewicht', gew, { sub: 'gemiddelde per maand' }),
     )}`;
@@ -92,15 +94,16 @@ async function toonActiviteit(id) {
     try { state.details.set(id, await store.detail(state.user, id)); } catch (e) { $view.innerHTML = `<p class="laden">Laden mislukt: ${esc(e.message)}</p>`; return; }
     if (location.hash !== `#/sport/${id}`) return;
   }
-  activiteit($view, a, state.details.get(id));
+  activiteit($view, a, state.details.get(id), state.terug);
 }
 
 function render() {
-  const m = location.hash.match(/^#\/sport(?:\/(\d+|records))?$/);
+  const m = location.hash.match(/^#\/sport(?:\/(\d+|records|activiteiten))?$/);
   if (!m) return;
   if (!state.lijst) { $view.innerHTML = `<p class="laden">${state.fout ? esc(state.fout) : 'Laden…'}</p>`; return; }
-  if (m[1] && m[1] !== 'records') toonActiviteit(m[1]); else {
-    $view.innerHTML = m[1] && state.lijst.length ? records(state) : overzicht();
+  if (/^\d/.test(m[1] ?? '')) toonActiviteit(m[1]); else {
+    state.terug = location.hash;
+    $view.innerHTML = !m[1] || !state.lijst.length ? overzicht() : m[1] === 'records' ? records(state) : lijstScherm(state, perBladLijst());
     // Smal scherm: het gekozen jaar en de gekozen sport in beeld schuiven
     $view.querySelectorAll('.jaren').forEach((r) => { const k = r.querySelector('.aan'); if (k) r.scrollLeft = k.offsetLeft - r.offsetLeft - (r.clientWidth - k.offsetWidth) / 2; });
   }
@@ -114,6 +117,10 @@ $view.addEventListener('click', (e) => {
   if (t?.dataset.hernoem) { hernoem(t.dataset.hernoem); return; }
   if (!t || t.closest('.act-detail')) return;
   const y = scrollY, d = t.dataset;
+  if (d.sorteer) { state.f = { ...state.f, sorteer: d.sorteer, op: state.f.sorteer === d.sorteer ? !state.f.op : ['n', 'p'].includes(d.sorteer), blad: 0 }; verversLijst(); return; }
+  if (d.fblad) { state.f.blad = +d.fblad; verversLijst(); const r = $view.querySelector('.res').getBoundingClientRect(); if (r.top < 0) scrollTo(0, scrollY + r.top - 12); return; }
+  if (d.meer) { state.meer = !state.meer; render(); scrollTo(0, y); return; }
+  if (d.wis) { state.f = { ...LEEG, sorteer: state.f.sorteer, op: state.f.op }; render(); scrollTo(0, y); return; }
   if (d.weg || d.terug) { const k = state.top; telt(k, d.weg ? [...(state.uit[k] ?? []), +d.weg] : []); return; }
   if (d.rmaat || d.rgroep || d.rjaar != null) {
     if (d.rmaat) state.rec.maat = d.rmaat; if (d.rgroep) state.rec.groep = d.rgroep; if (d.rjaar != null) state.rec.jaar = d.rjaar;
@@ -125,6 +132,13 @@ $view.addEventListener('click', (e) => {
   if (t.dataset.jaar) { state.jaar = +t.dataset.jaar; state.blad = 0; } else if (t.dataset.groep != null) { state.groep = t.dataset.groep; state.blad = 0; }
   else if (t.dataset.maat) state.maat = t.dataset.maat; else if (t.dataset.blad) state.blad = +t.dataset.blad; else return;
   render(); scrollTo(0, y);
+});
+
+// Alleen het resultaat opnieuw tekenen, zodat je in een veld kunt blijven typen.
+function verversLijst() { const r = $view.querySelector('.resultaat'); if (r) r.innerHTML = resultaat(state, perBladLijst()); }
+$view.addEventListener('input', (e) => {
+  const n = e.target.dataset?.f; if (!n) return;
+  state.f[n] = e.target.value; state.f.blad = 0; verversLijst();
 });
 
 async function telt(k, lijst) {
@@ -140,7 +154,7 @@ async function zetWeg(weg) {
 function verwijder(id) {
   const a = state.alle.find((x) => x.id === id);
   if (!a || !window.confirm(`"${a.n ?? GROEP[groepVan(a)].naam}" van ${datum(a.d)} verwijderen uit het dashboard?\n\nZe telt dan nergens meer mee. Bij Garmin en Strava verandert er niets. Je kunt ze terugzetten onderaan de lijst op Sport.`)) return;
-  Object.assign(state, { jaar: +a.d.slice(0, 4), blad: 0 }); location.hash = '#/sport'; zetWeg([...state.weg, id]);
+  Object.assign(state, { jaar: +a.d.slice(0, 4), blad: 0 }); location.hash = state.terug; zetWeg([...state.weg, id]);
 }
 async function hernoem(id) {
   const a = state.lijst.find((x) => String(x.id) === id), naam = window.prompt('Naam van deze activiteit (leeg = de oorspronkelijke naam):', a.n ?? '');

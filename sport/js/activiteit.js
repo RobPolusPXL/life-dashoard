@@ -15,10 +15,18 @@ function uitpakken(p) {
   return uit;
 }
 const glad = (a, n) => a.map((_, i) => { const s = a.slice(Math.max(0, i - (n >> 1)), i + (n >> 1) + 1).filter((x) => x != null); return s.length ? s.reduce((x, y) => x + y, 0) / s.length : null; });
-const SNEL = ['#2b5a8f', '#2f73bd', '#338ced', '#6bb2f7', '#b5dbff'];
+const OSM = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+// Traag naar snel; op de lichte kaarten sterke kleuren met een witte rand, op de donkere kaart lichte tinten.
+const LICHT = ['#1d4ed8', '#6d28d9', '#a21caf', '#db2777', '#f43f5e'], DONKER = ['#2b5a8f', '#2f73bd', '#338ced', '#6bb2f7', '#b5dbff'];
+const KAARTEN = {
+  gewoon: { naam: 'Kaart', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', max: 19, bron: OSM, snel: LICHT },
+  relief: { naam: 'Reliëf', url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', max: 17, bron: `${OSM}, <a href="https://opentopomap.org">OpenTopoMap</a>`, snel: LICHT },
+  donker: { naam: 'Donker', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', max: 19, bron: OSM, snel: DONKER },
+};
+const gekozen = () => { try { const k = localStorage.getItem('sport-kaart'); if (KAARTEN[k]) return k; } catch { /* geen opslag */ } return 'gewoon'; };
 const REEKS = [['v', 'Snelheid', 'km/u', '#338ced', 1, 3, 0], ['hr', 'Hartslag', 'bpm', '#e5575a', 0, 1], ['w', 'Vermogen', 'watt', '#a855f7', 0, 7, 0], ['c', 'Trapfrequentie', 'per min.', '#22d3ee', 0, 5, 0], ['h', 'Hoogte', 'm', '#84cc16', 0, 1], ['g', 'Temperatuur', '°C', '#FF8A4C', 0, 1]];
 
-export function activiteit($view, a, d) {
+export function activiteit($view, a, d, terug = '#/sport') {
   const gr = groepVan(a), P = uitpakken(d?.p), n = P.t?.length ?? 0, loop = gr === 'loop' || gr === 'wandel';
   const stap = (i) => { const x = i ? P.t[i] - P.t[i - 1] : 0; return x > 60 ? 0 : x; };
   const KM = P.km?.findLast((x) => x != null) ?? 0, opKm = KM > 0.2, X = n ? (opKm ? P.km.map((x, i, l) => x ?? l[i - 1] ?? 0) : P.t) : [], XM = X.at(-1) || 1;
@@ -33,13 +41,13 @@ export function activiteit($view, a, d) {
   const R = d?.rondes?.length > 1 ? d.rondes : [], kol = [['km', 'km', (x) => nf(x, 2)], ['s', 'tijd', klok], ['v', loop ? 'per km' : 'km/u', (x) => (loop ? klok(3600 / x) : nf(x, 1))], ['hr', 'bpm', nf], ['w', 'watt', nf], ['c', 'tpm', nf]].filter(([k]) => R.some((r) => r[k]));
   const duurNaam = (s) => (s < 60 ? `${s} s` : s < 3600 ? `${s / 60} min` : '1 uur');
   const zh = zones(d?.zoneHr, '#e5575a'), zw = zones(d?.zoneW, '#a855f7');
-  const links = [gps ? '<section class="kaart route"><div id="route"></div><div class="schaal">traag <i></i> snel</div></section>' : '', zh || zw ? `<div class="zones">${kaart('Hartslagzones', zh, { sub: 'tijd' })}${kaart('Vermogenszones', zw, { sub: 'tijd' })}</div>` : ''].join('');
+  const links = [gps ? `<section class="kaart route"><div id="route"></div><div class="kaartkeuze" role="group" aria-label="Kaartweergave">${Object.entries(KAARTEN).map(([k, x]) => `<button type="button" data-kaart="${k}">${x.naam}</button>`).join('')}</div><div class="schaal">traag <i></i> snel</div></section>` : '', zh || zw ? `<div class="zones">${kaart('Hartslagzones', zh, { sub: 'tijd' })}${kaart('Vermogenszones', zw, { sub: 'tijd' })}</div>` : ''].join('');
   const midden = n ? '<section class="kaart verloop"><div class="kaart-kop"><h2>Verloop</h2><span class="waar"></span></div></section>' : '';
   const rechts = [R.length ? kaart('Rondes', `<div class="lijstje"><table class="tabel"><thead><tr><th>Nr.</th>${kol.map((k) => `<th>${k[1]}</th>`).join('')}</tr></thead><tbody>${R.map((r, i) => `<tr data-ronde="${i}"><th>${i + 1}</th>${kol.map(([k, , f]) => `<td>${r[k] ? f(r[k]) : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`, { sub: 'klik om te tonen', extra: 'rondes' }) : '',
     d?.best ? kaart('Beste vermogen', `<div class="beste">${Object.entries(d.best).map(([s, w]) => `<div><span>${duurNaam(+s)}</span><b>${nf(w)}</b></div>`).join('')}</div>`, { sub: 'watt' }) : ''].join('');
   const kols = [links, midden, rechts].filter(Boolean);
 
-  $view.innerHTML = `<div class="act-detail"><header class="kop rij">${terugKnop('#/sport')}<div><p class="sub">${GROEP[gr].naam} · ${datum(a.d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}, ${a.d.slice(11, 16)}${a.p ? ` · ${esc(a.p)}` : ''}</p><h1>${esc(a.n ?? GROEP[gr].naam)}<button type="button" class="potlood" data-hernoem="${a.id}" aria-label="Naam wijzigen" title="Naam wijzigen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13.5 6.5l4 4"/></svg></button><button type="button" class="potlood" data-verwijder="${a.id}" aria-label="Verwijderen uit het dashboard" title="Verwijderen uit het dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></h1></div></header>
+  $view.innerHTML = `<div class="act-detail"><header class="kop rij">${terugKnop(terug)}<div><p class="sub">${GROEP[gr].naam} · ${datum(a.d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}, ${a.d.slice(11, 16)}${a.p ? ` · ${esc(a.p)}` : ''}</p><h1>${esc(a.n ?? GROEP[gr].naam)}<button type="button" class="potlood" data-hernoem="${a.id}" aria-label="Naam wijzigen" title="Naam wijzigen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13.5 6.5l4 4"/></svg></button><button type="button" class="potlood" data-verwijder="${a.id}" aria-label="Verwijderen uit het dashboard" title="Verwijderen uit het dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></h1></div></header>
     <div class="cijfers">${cijfers.map(([l, w, e]) => `<div><span>${l}</span><b>${w}${e ? `<small>${e}</small>` : ''}</b></div>`).join('')}</div>
     ${!d ? '<p class="noot">De details van deze activiteit zijn nog niet opgehaald. Dat gebeurt in de komende nachten.</p>' : !n ? '<p class="noot">Garmin heeft van deze activiteit geen meetpunten.</p>' : ''}
     <div class="drie k${kols.length}">${kols.map((k) => `<div class="kolom">${k}</div>`).join('')}</div></div>`;
@@ -80,23 +88,34 @@ export function activiteit($view, a, d) {
     const [van, tot] = aan ? grens[tr.dataset.ronde] : [0, 0];
     G.forEach((g) => { g.deel.setAttribute('x', van / XM * 1000); g.deel.setAttribute('width', Math.max(0, (tot - van) / XM * 1000)); });
     deelLijn?.remove(); deelLijn = null;
-    if (aan && map) deelLijn = L.polyline(X.map((x, i) => (x >= van && x <= tot && P.la[i] != null ? [P.la[i], P.lo[i]] : null)).filter(Boolean), { color: '#FFD34D', weight: 6, interactive: false }).addTo(map);
+    if (aan && map) deelLijn = L.polyline(X.map((x, i) => (x >= van && x <= tot && P.la[i] != null ? [P.la[i], P.lo[i]] : null)).filter(Boolean), { color: '#FFD34D', weight: 8, interactive: false }).addTo(map);
   });
 
   if (!gps) return;
   laadKaart().then((l) => {
     const el = document.getElementById('route'); if (!el) return;
     L = l; map = L.map(el, { preferCanvas: true, zoomSnap: .25, scrollWheelZoom: true });
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
     map.attributionControl.setPrefix('');
     const punten = P.la.map((x, i) => (x == null ? null : [x, P.lo[i]])), v = (P.v ?? []).filter((x) => x > 1).sort((x, y) => x - y), q = [.1, .35, .65, .9].map((f) => v[Math.floor(f * v.length)] ?? 0), kl = (i) => q.filter((x) => (P.v?.[i] ?? 0) > x).length;
+    const g = punten.filter(Boolean);
+    const pas = () => map.fitBounds(L.latLngBounds(g), { padding: [24, 24], animate: false });
+    pas(); // eerst het beeld, dan de lijnen
+    const route = L.layerGroup().addTo(map); let tegels = null;
+    const teken = (soort) => {
+    const K = KAARTEN[soort]; tegels?.remove(); route.clearLayers(); el.classList.toggle('donker', soort === 'donker');
+    tegels = L.tileLayer(K.url, { maxZoom: 19, maxNativeZoom: K.max, attribution: K.bron }).addTo(map);
+    $view.querySelectorAll('[data-kaart]').forEach((b) => { b.classList.toggle('aan', b.dataset.kaart === soort); b.setAttribute('aria-pressed', b.dataset.kaart === soort); });
+    if (soort !== 'donker') { let rand = []; for (const x of [...punten, null]) { if (x) rand.push(x); else { if (rand.length > 1) L.polyline(rand, { color: '#fff', weight: 7.5, opacity: .95, interactive: false }).addTo(route); rand = []; } } }
     // Opeenvolgende punten met dezelfde snelheidsklasse vormen één lijnstuk
     for (let i = 1, stuk = []; i <= n; i++) {
       if (i < n && punten[i] && punten[i - 1]) { if (!stuk.length) stuk = [punten[i - 1]]; stuk.push(punten[i]); if (i + 1 < n && kl(i + 1) === kl(i) && punten[i + 1]) continue; }
-      if (stuk.length > 1) L.polyline(stuk, { color: SNEL[kl(Math.min(i, n - 1))], weight: 3.5, interactive: false }).addTo(map); stuk = [];
+      if (stuk.length > 1) L.polyline(stuk, { color: K.snel[kl(Math.min(i, n - 1))], weight: soort === 'donker' ? 3.5 : 4.5, interactive: false }).addTo(route); stuk = [];
     }
-    const g = punten.filter(Boolean); L.circleMarker(g[0], { radius: 6, color: '#0E1116', weight: 2, fillColor: '#5BD68A', fillOpacity: 1, interactive: false }).addTo(map);
-    const pas = () => map.fitBounds(L.latLngBounds(g), { padding: [24, 24], animate: false });
-    pas(); new ResizeObserver(() => { if (document.body.contains(el)) { map.invalidateSize({ animate: false }); pas(); } }).observe(el);
+    deelLijn?.bringToFront();
+    L.circleMarker(g[0], { radius: 6, color: '#0E1116', weight: 2, fillColor: '#5BD68A', fillOpacity: 1, interactive: false }).addTo(route);
+    };
+    teken(gekozen());
+    $view.querySelector('.kaartkeuze').addEventListener('click', (e) => { const k = e.target.dataset.kaart; if (!k) return; try { localStorage.setItem('sport-kaart', k); } catch { /* enkel voor nu */ } teken(k); });
+    new ResizeObserver(() => { if (document.body.contains(el)) { map.invalidateSize({ animate: false }); pas(); } }).observe(el);
   }).catch(() => { const el = document.getElementById('route'); if (el) el.innerHTML = '<p class="noot">De kaart kon niet geladen worden.</p>'; });
 }

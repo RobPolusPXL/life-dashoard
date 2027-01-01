@@ -29,7 +29,7 @@ const MENU = {
   overzicht: [],
   verbruik: [['#/verbruik', 'Thuis'], ['#/verbruik/stroom', 'Stroom'], ['#/verbruik/gas', 'Gas'], ['#/verbruik/water', 'Water'], ['#/verbruik/kosten', 'Kosten']],
   financien: [['#/loon', 'Loon', [['#/loon', 'Per maand'], ['#/loon/jaren', 'Jaren'], ['#/loon/werk', 'Werk']]], ['#/sparen', 'Sparen'], ['#/uitgaven', 'Uitgaven']],
-  sport: [['#/sport', 'Overzicht'], ['#/sport/records', 'Records']],
+  sport: [['#/sport', 'Overzicht'], ['#/sport/activiteiten', 'Activiteiten'], ['#/sport/records', 'Records']],
   gegevens: [['#/gegevens', 'Inladen'], ['#/verbruik/import', 'Verbruik'], ['#/loon/gegevens', 'Loon'], ['#/sparen/gegevens', 'Sparen']],
 };
 function menu(a, b) {
