@@ -9,6 +9,7 @@ import * as verbruik from '../verbruik/js/app.js';
 import * as loon from '../loon/js/app.js';
 import * as sparen from '../sparen/js/app.js';
 import * as uitgaven from '../uitgaven/js/app.js';
+import * as verzekeringen from '../verzekeringen/js/app.js';
 import * as sport from '../sport/js/app.js';
 
 const ONDERDELEN = {
@@ -17,13 +18,14 @@ const ONDERDELEN = {
   loon: { mod: loon, el: 'm-loon', titel: 'Loon' },
   sparen: { mod: sparen, el: 'm-sparen', titel: 'Sparen' },
   uitgaven: { mod: uitgaven, el: 'm-uitgaven', titel: 'Uitgaven' },
+  verzekeringen: { mod: verzekeringen, el: 'm-verzekeringen', titel: 'Verzekeringen' },
   sport: { mod: sport, el: 'm-sport', titel: 'Sport' },
   gegevens: { mod: gegevens, el: 'm-gegevens', titel: 'Gegevens' },
 };
 // Dezelfde kleuren als in verbruik/js/app.js
 const TINT = { stroom: '#F5C542', gas: '#FF8A4C', water: '#4FA3F7' };
 // De gloed achter de pagina per categorie. Een pagina met een eigen kleur gaat voor; zonder kleur blijft het neutraal blauwgrijs.
-const THEMA = { verbruik: '#F5C542', loon: '#1FB89A', sparen: '#1FB89A', uitgaven: '#1FB89A', sport: '#4A8DF0' };
+const THEMA = { verbruik: '#F5C542', loon: '#1FB89A', sparen: '#1FB89A', uitgaven: '#1FB89A', verzekeringen: '#1FB89A', sport: '#4A8DF0' };
 const $nav = document.querySelector('nav'), $sub = document.getElementById('subnav'), $login = document.getElementById('login');
 let user = null, gestart = false, fout = null;
 
@@ -33,7 +35,7 @@ const deel = () => { const [, a = '', b = ''] = location.hash.replace(/^#/, '').
 const MENU = {
   overzicht: [],
   verbruik: [['#/verbruik', 'Thuis'], ['#/verbruik/stroom', 'Stroom'], ['#/verbruik/gas', 'Gas'], ['#/verbruik/water', 'Water'], ['#/verbruik/kosten', 'Kosten']],
-  financien: [['#/loon', 'Loon', [['#/loon', 'Per maand'], ['#/loon/jaren', 'Jaren'], ['#/loon/werk', 'Werk']]], ['#/sparen', 'Sparen'], ['#/uitgaven', 'Uitgaven']],
+  financien: [['#/loon', 'Loon', [['#/loon', 'Per maand'], ['#/loon/jaren', 'Jaren'], ['#/loon/werk', 'Werk']]], ['#/sparen', 'Sparen'], ['#/uitgaven', 'Uitgaven'], ['#/verzekeringen', 'Verzekeringen']],
   sport: [['#/sport', 'Overzicht'], ['#/sport/activiteiten', 'Activiteiten'], ['#/sport/records', 'Records']],
   // Gegevens heeft geen menu in de zijbalk: de tabbladen staan op de pagina zelf.
   gegevens: [['#/gegevens', 'Inladen'], ['#/verbruik/import', 'Verbruik'], ['#/loon/gegevens', 'Loon'], ['#/sparen/gegevens', 'Sparen']],
@@ -87,12 +89,12 @@ document.addEventListener('gegevens', () => { if (user && deel()[0] === '') over
 
 init((u) => {
   user = u; gestart = true;
-  for (const m of [verbruik, loon, sparen, uitgaven, sport, gegevens]) m.gebruiker(u);
+  for (const m of [verbruik, loon, sparen, uitgaven, verzekeringen, sport, gegevens]) m.gebruiker(u);
   teken();
 }).catch((err) => { fout = err.message; teken(); });
 teken();
 
 // Op een breed scherm krijgen deze onderdelen een eigen indeling (js/breed.js).
-schikIn(['m-verbruik', 'm-loon', 'm-sparen', 'm-uitgaven', 'm-sport'].map((id) => document.getElementById(id)));
+schikIn(['m-verbruik', 'm-loon', 'm-sparen', 'm-uitgaven', 'm-verzekeringen', 'm-sport'].map((id) => document.getElementById(id)));
 // Oude links met ?proef blijven werken.
 if (new URLSearchParams(location.search).has('proef')) history.replaceState(null, '', location.pathname + location.search.replace(/([?&])proef(=[^&]*)?(&|$)/, (_, a, b, c) => (c ? a : '')) + location.hash);

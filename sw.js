@@ -1,12 +1,13 @@
 // App-bestanden cachen zodat de app snel opent en offline start. Data komt uit Firestore (eigen offline cache).
-const VOOR = 'dashboard-', CACHE = `${VOOR}v34`;
+const VOOR = 'dashboard-', CACHE = `${VOOR}v35`;
 const BESTANDEN = ['./', 'index.html', 'manifest.webmanifest', 'firebase-config.js', 'icons/icon.svg', 'fonts/vlaggen.woff2',
-  ...['app', 'vlaggen', 'basis', 'verbruik', 'sparen', 'uitgaven', 'sport', 'breed'].map((f) => `css/${f}.css`),
+  ...['app', 'vlaggen', 'basis', 'verbruik', 'sparen', 'uitgaven', 'verzekeringen', 'sport', 'breed'].map((f) => `css/${f}.css`),
   ...['app', 'breed', 'kern', 'tip', 'overzicht', 'gegevens', 'ui', 'charts'].map((f) => `js/${f}.js`),
   ...['app', 'berekeningen', 'charts', 'fluvius', 'indexen', 'kosten', 'plaats', 'store', 'tarieven', 'water'].map((f) => `verbruik/js/${f}.js`),
   ...['app', 'loonfiche', 'store', 'timestatement', 'werk'].map((f) => `loon/js/${f}.js`),
   ...['app', 'lezen', 'store'].map((f) => `sparen/js/${f}.js`),
   ...['app', 'lezen', 'store'].map((f) => `uitgaven/js/${f}.js`),
+  ...['app', 'mock'].map((f) => `verzekeringen/js/${f}.js`),
   ...['app', 'activiteit', 'basis', 'koppeling', 'lijst', 'records', 'store', 'strava'].map((f) => `sport/js/${f}.js`)];
 
 self.addEventListener('install', (e) => {

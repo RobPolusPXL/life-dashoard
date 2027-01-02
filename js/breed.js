@@ -20,6 +20,7 @@ const INDELING = {
   '#/loon/werk': [[1.5, 'Het jaar', '.tegels', '+Kalender', 'Per maand'], [1.15, 'Dagen en uren', '+Dagen', '+Uren', 'Gewerkt per'], [1, 'Afwezig en verlof', 'Afwezigheden in', 'Verlof', '+Afwezigheden per']],
   '#/sparen': [[1.5, 'Het saldo', '.held-zij', '+saldo', 'Elke maand'], [1.15, 'Per jaar', '.jaarvakken', '+Jaaroverzicht'], [1, 'De hele weg', 'Mijlpalen', 'Hoe het saldo', '+Jaren vergeleken']],
   '#/uitgaven': [[1.5, 'Dit jaar', '.tegels', '+Per maand', '+Per categorie'], [1.15, 'Vaste kosten', 'Abonnementen', '+Nog in te delen', '+Per jaar'], [1, 'Alle betalingen', '+Betalingen in']],
+  '#/verzekeringen': [[1.5, 'Alle verzekeringen', '.tegels', 'Alle verzekeringen'], [1.15, 'Gekozen verzekering', '.vz-detail', 'Na te kijken'], [1, 'Kosten en afschrijvingen', 'Waar het geld', '+Afschrijvingen']],
   '#/sport/activiteiten': [[0.62, 'Zoeken', 'Filteren'], [3, 'Gevonden', '+Resultaat']],
   '#/sport/records': [[1.5, 'Toplijst', '.tegels', '+Top 10'], [1.15, 'Vermogen en afstanden', '+Beste vermogen', '+Snelste'], [1, 'Periodes en reeksen', '+Beste periodes', 'Langste reeks']],
   '#/sport': [[1.5, 'Dit jaar', '.tegels', '+Per maand', 'Activiteiten in'], [1.15, 'Over de jaren', '+\\d{4} tegen', '+Per jaar'], [1, 'Sporten en gewicht', 'Per sport', '+Gewicht']],
@@ -116,7 +117,7 @@ function vul(vol) {
   const los = vol.classList.contains('losse');
   const volgt = VOLGERS.includes(location.hash) ? volgStroom(vol, hoog) : 0;
   if (!volgt) for (const k of vol.querySelectorAll('.vast')) { k.classList.remove('vast'); k.style.flexBasis = ''; }
-  let z = volgt || (vol.classList.contains('thuis') || /^#\/(loon|sparen|uitgaven|sport)/.test(location.hash) ? stroomMaat(hoog).z : 1.4);
+  let z = volgt || (vol.classList.contains('thuis') || /^#\/(loon|sparen|uitgaven|verzekeringen|sport)/.test(location.hash) ? stroomMaat(hoog).z : 1.4);
   const min = 0.85;
   while (!volgt && z > min && !pasTe(vol, z, hoog)) z = Math.round((z - 0.05) * 100) / 100;
   if (!pasTe(vol, z, hoog) || los) { vol.style.height = ''; vol.style.minHeight = los ? '' : `${hoog / z}px`; } // dan liever scrollen dan onleesbaar klein
