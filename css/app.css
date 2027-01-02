@@ -8,6 +8,8 @@
   --oplicht: rgba(255,255,255,.06);
   color-scheme: dark;
 }
+/* Met een eigen kleur (--tint) licht iets op in een heel lichte tint daarvan */
+[data-tint] { --oplicht: color-mix(in srgb, var(--tint) 8%, transparent); }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; background: var(--bg); color: var(--tekst); font-family: Inter, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -39,7 +41,7 @@ nav .sub-menu, nav .naam { display: none; }
 @media (min-width: 1100px) {
   main { max-width: 1240px; padding: 40px 48px 64px 280px; box-sizing: content-box; }
   .module, .aandacht { gap: 20px; }
-  #subnav { display: none; }
+  #subnav:not(.altijd) { display: none; } #subnav.altijd { margin-bottom: 28px; } #subnav.altijd div { gap: 26px; } #subnav.altijd a:hover { color: var(--tekst); }
   nav { top: 0; right: auto; width: 232px; display: flex; flex-direction: column; gap: 4px; padding: 28px 16px; border-top: 0; border-right: 1px solid var(--glasrand); background: var(--bg); overflow-y: auto; }
   nav .naam { display: block; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 19px; color: #fff; padding: 0 12px 20px; }
   nav [data-deel] > a { flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 42px; padding: 0 12px; border-radius: 10px; font-size: 14px; font-weight: 500; }

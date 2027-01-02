@@ -19,6 +19,8 @@ const ONDERDELEN = {
   sport: { mod: sport, el: 'm-sport', titel: 'Sport' },
   gegevens: { mod: gegevens, el: 'm-gegevens', titel: 'Gegevens' },
 };
+// Dezelfde kleuren als in verbruik/js/app.js
+const TINT = { stroom: '#F5C542', gas: '#FF8A4C', water: '#4FA3F7' };
 const $nav = document.querySelector('nav'), $sub = document.getElementById('subnav'), $login = document.getElementById('login');
 let user = null, gestart = false, fout = null;
 
@@ -30,6 +32,7 @@ const MENU = {
   verbruik: [['#/verbruik', 'Thuis'], ['#/verbruik/stroom', 'Stroom'], ['#/verbruik/gas', 'Gas'], ['#/verbruik/water', 'Water'], ['#/verbruik/kosten', 'Kosten']],
   financien: [['#/loon', 'Loon', [['#/loon', 'Per maand'], ['#/loon/jaren', 'Jaren'], ['#/loon/werk', 'Werk']]], ['#/sparen', 'Sparen'], ['#/uitgaven', 'Uitgaven']],
   sport: [['#/sport', 'Overzicht'], ['#/sport/activiteiten', 'Activiteiten'], ['#/sport/records', 'Records']],
+  // Gegevens heeft geen menu in de zijbalk: de tabbladen staan op de pagina zelf.
   gegevens: [['#/gegevens', 'Inladen'], ['#/verbruik/import', 'Verbruik'], ['#/loon/gegevens', 'Loon'], ['#/sparen/gegevens', 'Sparen']],
 };
 function menu(a, b) {
@@ -41,11 +44,11 @@ function menu(a, b) {
   const link = (p) => `<a href="${p[0]}"${isHier(p) ? ` class="actief"${p[2] ? '' : ' aria-current="page"'}` : ''}>${p[1]}</a>`;
   document.querySelectorAll('nav [data-deel]').forEach((g) => {
     g.querySelector('a').classList.toggle('actief', g.dataset.deel === groep);
-    g.querySelector('.sub-menu').innerHTML = MENU[g.dataset.deel].map((p) => link(p) + (p[2] ? `<div class="sub-menu">${p[2].map(link).join('')}</div>` : '')).join('');
+    if (g.dataset.deel !== 'gegevens') g.querySelector('.sub-menu').innerHTML = MENU[g.dataset.deel].map((p) => link(p) + (p[2] ? `<div class="sub-menu">${p[2].map(link).join('')}</div>` : '')).join('');
   });
   // Gsm: de groep bovenaan, en daaronder een tweede rij als het gekozen onderdeel eigen pagina's heeft.
   const onder = MENU[groep].find(isHier)?.[2];
-  $sub.innerHTML = [MENU[groep], onder].filter((x) => x?.length).map((rij) => `<div>${rij.map(link).join('')}</div>`).join(''); $sub.hidden = !MENU[groep].length;
+  $sub.innerHTML = [MENU[groep], onder].filter((x) => x?.length).map((rij) => `<div>${rij.map(link).join('')}</div>`).join(''); $sub.hidden = !MENU[groep].length; $sub.classList.toggle('altijd', groep === 'gegevens');
   $sub.querySelectorAll('.actief').forEach((x) => x.scrollIntoView({ block: 'nearest', inline: 'center' }));
 }
 
@@ -63,6 +66,9 @@ function teken() {
   }
   document.title = a ? `${ONDERDELEN[a].titel} · Mijn dashboard` : 'Mijn dashboard';
   menu(a, b);
+  // Pagina's met een eigen kleur: wat oplicht, krijgt daar een lichte tint van.
+  const tint = a === 'verbruik' && TINT[b], el = document.getElementById(ONDERDELEN[a].el);
+  el.toggleAttribute('data-tint', !!tint); if (tint) el.style.setProperty('--tint', tint); else el.style.removeProperty('--tint');
   ONDERDELEN[a].mod.toon();
 }
 

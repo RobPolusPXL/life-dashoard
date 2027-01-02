@@ -44,7 +44,7 @@
 }
 
 /* Records */
-.rectegels .tegel { font: inherit; text-align: left; cursor: pointer; color: inherit; } .rectegels .tegel.aan { border-color: var(--k); background: color-mix(in srgb, var(--k) 10%, var(--kaart)); } .rectegels .tegel:hover { border-color: #3A414D; } .rectegels .tegel.aan:hover { border-color: var(--k); }
+.rectegels .tegel { font: inherit; text-align: left; cursor: pointer; color: inherit; } .rectegels .tegel.aan { border-color: var(--k); background: color-mix(in srgb, var(--k) 10%, var(--kaart)); } .rectegels .tegel:hover { border-color: color-mix(in srgb, var(--k) 35%, transparent); } .rectegels .tegel.aan:hover { border-color: var(--k); }
 #m-sport .rec :is(th, td):nth-child(3) { text-align: left; } #m-sport .rec td:nth-child(3) { width: 50%; max-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #m-sport .rec a { color: inherit; text-decoration: none; } #m-sport .rec b { font-weight: 600; white-space: nowrap; } #m-sport .rec tr[data-href] { cursor: pointer; }
 #m-sport .rec small { display: block; color: var(--mute); font-size: 11.5px; } #m-sport .rec small.smal { display: none; } #m-sport .rec :is(th, td) { white-space: nowrap; }
