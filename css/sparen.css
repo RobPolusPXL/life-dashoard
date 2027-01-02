@@ -35,7 +35,7 @@
 #m-sparen .jaarvakken { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 #m-sparen .jaarvakken button { gap: 0; padding: 14px; text-align: left; cursor: pointer; }
 #m-sparen .jaarvakken button:hover { border-color: #3A414D; }
-#m-sparen .jaarvakken button[aria-pressed="true"] { border-color: #338ced; background: #18263A; }
+#m-sparen .jaarvakken button[aria-pressed="true"] { border-color: #338ced; background: rgba(51,140,237,.15); }
 #m-sparen .jr { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; flex-wrap: wrap; }
 #m-sparen .jr b { font: 600 22px 'Space Grotesk', sans-serif; }
 #m-sparen .jr small { font-size: 13px; font-weight: 600; white-space: nowrap; } #m-sparen .jr .plus { color: var(--ok); } #m-sparen .jr .min { color: #f0797c; }

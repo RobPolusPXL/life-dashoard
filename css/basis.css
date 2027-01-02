@@ -9,7 +9,7 @@ button { font: inherit; color: inherit; }
 .kop { display: flex; flex-direction: column; gap: 4px; }
 .kop.rij { flex-direction: row; align-items: center; gap: 10px; }
 .sub { margin: 0; font-size: 13px; color: var(--mute); }
-.terug { width: 44px; height: 44px; border-radius: 22px; background: var(--kaart); display: grid; place-items: center; flex: none; }
+.terug { width: 44px; height: 44px; border-radius: 22px; background: var(--vlakje); display: grid; place-items: center; flex: none; }
 .terug svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .jaren { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
 .jaren::-webkit-scrollbar { display: none; }
@@ -70,7 +70,7 @@ details .lijst { margin-bottom: 10px; }
 .slecht { color: var(--slecht); }
 .melding { color: var(--ok); font-size: 13px; margin: 0; }
 .acties { margin: 4px 4px 0; font-size: 13px; color: var(--mute); }
-.knop { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--rand); background: #20252E; color: var(--tekst); font: 600 14px Inter, sans-serif; cursor: pointer; align-self: flex-start; }
+.knop { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--rand); background: var(--vlakje); color: var(--tekst); font: 600 14px Inter, sans-serif; cursor: pointer; align-self: flex-start; }
 .knop.primair { background: var(--accent); color: #fff; border-color: transparent; }
 .knop:disabled { opacity: .45; cursor: default; }
 .link { background: none; border: 0; padding: 0; cursor: pointer; color: var(--mute); text-decoration: underline; font-size: 13px; }
@@ -196,7 +196,7 @@ details .lijst { margin-bottom: 10px; }
 .g-vlak.met-top { margin-top: 22px; }
 .correctie { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; margin-bottom: 8px; }
 .correctie label { display: grid; gap: 4px; font-size: 12px; color: var(--mute); }
-.correctie input, .correctie select { font: inherit; font-size: 14px; color: var(--tekst); background: var(--bg); border: 1px solid #343B48; border-radius: 8px; padding: 8px 10px; color-scheme: dark; }
+.correctie input, .correctie select { font: inherit; font-size: 14px; color: var(--tekst); background: rgba(8,10,14,.45); border: 1px solid #343B48; border-radius: 8px; padding: 8px 10px; color-scheme: dark; }
 .tabel.dagen td small { display: inline; margin-left: 4px; }
 .wd { display: grid; gap: 2px; }
 .wd i { display: block; height: 10px; border-radius: 3px; background: #7A828F !important; }

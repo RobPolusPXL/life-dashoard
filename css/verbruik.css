@@ -12,7 +12,7 @@ code { background: var(--rand); padding: 1px 5px; border-radius: 4px; }
 .kop { display: flex; flex-direction: column; gap: 4px; }
 .kop.rij { flex-direction: row; align-items: center; gap: 10px; }
 .sub { font-size: 13px; color: var(--mute); }
-.terug { width: 44px; height: 44px; border-radius: 22px; background: var(--kaart); display: grid; place-items: center; }
+.terug { width: 44px; height: 44px; border-radius: 22px; background: var(--vlakje); display: grid; place-items: center; }
 .terug svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .tegels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .tegels.vier { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -22,6 +22,7 @@ code { background: var(--rand); padding: 1px 5px; border-radius: 4px; }
 .tw { font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .td { font-size: 11px; color: var(--mute); margin-top: -4px; }
 .tw small, .groot small { font-size: 13px; color: var(--mute); font-weight: 500; margin-left: 4px; }
+option { background: #1A1F28; color: #E8EAED; }
 .kaart { background: var(--glas); border: 1px solid var(--glaslijn); box-shadow: var(--glans); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .kaart-kop { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .kaart-kop > span { font-size: 12px; color: var(--mute); }
@@ -60,7 +61,7 @@ code { background: var(--rand); padding: 1px 5px; border-radius: 4px; }
 .hm-cellen { flex: 1; display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 2px; }
 .hm-cellen i { height: 10px; border-radius: 2px; }
 .hm-as { display: flex; justify-content: space-between; padding-left: 50px; font-size: 10px; color: var(--mute); }
-.knop { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--rand); background: #20252E; color: var(--tekst); font: 600 14px Inter, sans-serif; cursor: pointer; }
+.knop { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--rand); background: var(--vlakje); color: var(--tekst); font: 600 14px Inter, sans-serif; cursor: pointer; }
 .knop.primair { background: var(--stroom); color: #1A1500; border-color: transparent; }
 .knop:disabled { opacity: .5; cursor: default; }
 .stappen { margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.6; color: var(--zacht); }
@@ -98,7 +99,7 @@ code { background: var(--rand); padding: 1px 5px; border-radius: 4px; }
 .vv + .vv { border-top: 1px solid var(--rand); padding-top: 12px; }
 .vv { display: grid; gap: 8px; }
 .veld { display: grid; gap: 5px; font-size: 13px; color: var(--zacht); }
-.veld input, .veld select { font: inherit; font-size: 16px; color: inherit; background: var(--bg); border: 1px solid var(--rand); border-radius: 10px; padding: 10px 12px; width: 100%; box-sizing: border-box; }
+.veld input, .veld select { font: inherit; font-size: 16px; color: inherit; background: rgba(8,10,14,.45); border: 1px solid var(--rand); border-radius: 10px; padding: 10px 12px; width: 100%; box-sizing: border-box; }
 .uitleg a { color: inherit; }
 .conclusies { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .conclusies li { position: relative; padding: 9px 12px 9px 30px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid var(--rand); font-size: 13px; line-height: 1.5; color: var(--zacht); }

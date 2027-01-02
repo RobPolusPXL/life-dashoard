@@ -21,6 +21,8 @@ const ONDERDELEN = {
 };
 // Dezelfde kleuren als in verbruik/js/app.js
 const TINT = { stroom: '#F5C542', gas: '#FF8A4C', water: '#4FA3F7' };
+// De gloed achter de pagina per categorie. Een pagina met een eigen kleur gaat voor; zonder kleur blijft het neutraal blauwgrijs.
+const THEMA = { verbruik: '#F5C542', loon: '#1FB89A', sparen: '#1FB89A', uitgaven: '#1FB89A', sport: '#4A8DF0' };
 const $nav = document.querySelector('nav'), $sub = document.getElementById('subnav'), $login = document.getElementById('login');
 let user = null, gestart = false, fout = null;
 
@@ -68,6 +70,8 @@ function teken() {
   menu(a, b);
   // Pagina's met een eigen kleur: wat oplicht, krijgt daar een lichte tint van.
   const tint = a === 'verbruik' && TINT[b], el = document.getElementById(ONDERDELEN[a].el);
+  const inMenu = a === 'gegevens' || MENU.gegevens.some(([h]) => h === `#/${a}/${b}`), thema = !inMenu && (tint || THEMA[a]);
+  if (thema) document.body.style.setProperty('--thema', thema); else document.body.style.removeProperty('--thema');
   el.toggleAttribute('data-tint', !!tint); if (tint) el.style.setProperty('--tint', tint); else el.style.removeProperty('--tint');
   ONDERDELEN[a].mod.toon();
 }
