@@ -73,6 +73,7 @@ function teken() {
   const tint = a === 'verbruik' && TINT[b], el = document.getElementById(ONDERDELEN[a].el);
   const inMenu = a === 'gegevens' || MENU.gegevens.some(([h]) => h === `#/${a}/${b}`), thema = !inMenu && (tint || THEMA[a]);
   if (thema) document.body.style.setProperty('--thema', thema); else document.body.style.removeProperty('--thema');
+  document.body.classList.toggle('gloed3', a === 'verbruik' && !b);
   el.toggleAttribute('data-tint', !!tint); if (tint) el.style.setProperty('--tint', tint); else el.style.removeProperty('--tint');
   ONDERDELEN[a].mod.toon();
 }

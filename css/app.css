@@ -18,6 +18,8 @@ html { background: var(--bg); }
 body { transition: --thema .6s ease; }
 body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(max(60vw, 560px) 62vh at 30% -8%, color-mix(in srgb, var(--thema) 30%, transparent), transparent 72%), radial-gradient(max(52vw, 420px) 60vh at 102% 64%, color-mix(in srgb, var(--thema) 21%, transparent), transparent 72%), radial-gradient(max(46vw, 420px) 50vh at 8% 108%, color-mix(in srgb, var(--thema) 16%, transparent), transparent 72%); }
+/* Thuis bij Verbruik: de kleuren van stroom, gas en water samen */
+body.gloed3::before { background: radial-gradient(max(52vw, 480px) 62vh at 20% -8%, color-mix(in srgb, #F5C542 28%, transparent), transparent 72%), radial-gradient(max(46vw, 420px) 66vh at 104% 22%, color-mix(in srgb, #FF8A4C 26%, transparent), transparent 72%), radial-gradient(max(56vw, 480px) 62vh at 58% 110%, color-mix(in srgb, #4FA3F7 28%, transparent), transparent 72%); }
 @media (prefers-reduced-motion: reduce) { body { transition: none; } }
 html, body { margin: 0; color: var(--tekst); font-family: Inter, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
 
