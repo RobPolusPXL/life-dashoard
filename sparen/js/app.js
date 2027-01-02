@@ -47,20 +47,38 @@ function opEnNeer(kol, hoogte = 170) {
     <div class="g-as">${kol.map((k) => `<span>${k.label}</span>`).join('')}</div></figure>`;
 }
 
-// Trapgrafiek van het saldo: het saldo blijft gelijk tot de volgende verrichting. Rode punten zijn opnames.
 const ms = (d) => Date.parse(d);
-function trap(lijst, { van, tot, begin = null, eind = null, hoogte, as, label }) {
+// Vloeiende lijn door het echte saldo na elke dag met verrichtingen (monotone kromme: nooit boven of onder de echte waarden).
+// Ligt er langer dan zes weken tussen, dan blijft ze vlak tot drie weken voor de volgende verrichting. punten: [[dag in ms, saldo]]
+function vloeiend(punten, X, Y) {
+  const DAG = 864e5, p = [];
+  for (const [d, v] of punten) {
+    const l = p.at(-1);
+    if (l && d <= l[0]) { l[1] = v; continue; } // zelfde dag: het laatste saldo telt
+    if (l && d - l[0] > 42 * DAG && v !== l[1]) p.push([d - 21 * DAG, l[1]]);
+    p.push([d, v]);
+  }
+  const q = p.map(([d, v]) => [X(d), Y(v)]), n = q.length, h = [], s = [];
+  for (let i = 0; i < n - 1; i++) { h.push(q[i + 1][0] - q[i][0]); s.push((q[i + 1][1] - q[i][1]) / h[i]); }
+  const m = q.map((_, i) => (i === 0 ? s[0] ?? 0 : i === n - 1 ? s[n - 2] : s[i - 1] * s[i] <= 0 ? 0 : 3 * (h[i - 1] + h[i]) / ((2 * h[i] + h[i - 1]) / s[i - 1] + (h[i] + 2 * h[i - 1]) / s[i])));
+  const f = (x) => x.toFixed(2);
+  return q.map(([x, y], i) => (i ? `C${f(q[i - 1][0] + h[i - 1] / 3)},${f(q[i - 1][1] + m[i - 1] * h[i - 1] / 3)} ${f(x - h[i - 1] / 3)},${f(y - m[i] * h[i - 1] / 3)} ${f(x)},${f(y)}` : `M${f(x)},${f(y)}`)).join('');
+}
+// Rente is maar een paar euro: die bepaalt de vorm van de lijn niet, anders komt er een knik bij elke uitbetaling.
+const vorm = (l) => l.filter((x, i) => !isRente(x) || i === l.length - 1);
+// Verloop van het saldo. Rode punten zijn opnames.
+function verloop(lijst, { van, tot, begin = null, eind = null, hoogte, as, label }) {
   const X = (d) => (ms(d) - ms(van)) / (ms(tot) - ms(van)) * 100;
   const t = ticks(Math.max(begin ?? 0, ...lijst.map((x) => x.saldo))), top = t.at(-1);
   const Y = (v) => v / top * 100;
-  const pt = [...(begin == null ? [] : [[0, begin]]), ...lijst.map((x) => [X(x.datum), x.saldo]), ...(eind ? [[X(eind), lijst.at(-1).saldo]] : [])];
-  const pad = pt.map(([x, v], i) => `${i ? `H${(x * 10).toFixed(1)}V` : `M${(x * 10).toFixed(1)},`}${(100 - Y(v)).toFixed(2)}`).join('');
+  const pt = [...(begin == null ? [] : [[ms(van), begin]]), ...vorm(lijst).map((x) => [ms(x.datum), x.saldo]), ...(eind ? [[ms(eind), lijst.at(-1).saldo]] : [])];
+  const pad = vloeiend(pt, (d) => (d - ms(van)) / (ms(tot) - ms(van)) * 1000, (v) => 100 - Y(v)), x0 = (pt[0][0] - ms(van)) / (ms(tot) - ms(van)) * 1000;
   const dagen = [...new Set(lijst.map((x) => x.datum))].map((d) => ({ d, r: lijst.filter((x) => x.datum === d) }));
   const mid = dagen.map((x, i) => (i ? (X(dagen[i - 1].d) + X(x.d)) / 2 : 0)).concat(100);
   const l = lijst.at(-1);
   return `<figure class="g" role="img" aria-label="${esc(label)}"><div class="g-vlak" style="height:${hoogte}px">
     ${t.map((v) => `<div class="g-lijn" style="bottom:${Y(v).toFixed(2)}%"><span>${eur(v, 0)}</span></div>`).join('')}
-    <svg class="g-svg" viewBox="0 0 1000 100" preserveAspectRatio="none"><path d="${pad}V100H${(pt[0][0] * 10).toFixed(1)}Z" fill="${K.saldo}" fill-opacity=".14"/>
+    <svg class="g-svg" viewBox="0 0 1000 100" preserveAspectRatio="none"><path d="${pad}V100H${x0.toFixed(1)}Z" fill="${K.saldo}" fill-opacity=".14"/>
       <path d="${pad}" fill="none" stroke="${K.saldo}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
     ${lijst.filter(isUit).map((x) => `<i class="punt uit" style="left:${X(x.datum).toFixed(2)}%;bottom:${Y(x.saldo).toFixed(2)}%"></i>`).join('')}
     <i class="punt nu" style="left:${X(l.datum).toFixed(2)}%;bottom:${Y(l.saldo).toFixed(2)}%"></i>
@@ -69,8 +87,8 @@ function trap(lijst, { van, tot, begin = null, eind = null, hoogte, as, label })
 }
 // Klein verloop in een jaarvakje; alle vakjes hebben dezelfde schaal.
 function vonk(j, top) {
-  const X = (d) => (ms(d) - ms(`${j.j}-01-01`)) / (ms(`${j.j}-12-31`) - ms(`${j.j}-01-01`)) * 200, Y = (v) => 50 - v / top * 47;
-  const pad = `M0,${Y(j.begin).toFixed(1)}${j.r.map((x) => `H${X(x.datum).toFixed(1)}V${Y(x.saldo).toFixed(1)}`).join('')}H200`;
+  const van = ms(`${j.j}-01-01`), tot = ms(`${j.j}-12-31`);
+  const pad = vloeiend([[van, j.begin], ...vorm(j.r).map((x) => [ms(x.datum), x.saldo]), [tot, j.eind]], (d) => (d - van) / (tot - van) * 200, (v) => 50 - v / top * 47);
   return `<svg viewBox="0 0 200 52" preserveAspectRatio="none" aria-hidden="true"><path d="${pad}V51H0Z" fill="${K.saldo}" fill-opacity=".18"/><path d="${pad}" fill="none" stroke="#7db8ff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
 }
 
@@ -116,7 +134,7 @@ function spaarweg() {
       <section class="kaart" data-id="saldo"><div class="tl">${stip(K.saldo)}Saldo op ${lang(l.datum)}</div><div class="saldo">${eur(l.saldo)}</div>
         ${vorig ? `<div class="groei"><b>${plus(l.saldo - vorig.eind)}</b> sinds eind ${vorig.j}</div>` : ''}
         ${legende([{ naam: 'Saldo', kleur: K.saldo }, { naam: 'Opname', kleur: K.uit }])}
-        ${trap(lijst, { van: `${alle[0]}-01`, tot: `${+J.at(-1).j + 1}-01-01`, hoogte: 230, label: `Saldo van ${lang(lijst[0].datum)} tot ${lang(l.datum)}, nu ${eur(l.saldo)}`, as: jaren.filter((j) => `${j}-01` >= alle[0]).map((j) => [`${j}-01-01`, `jan ${j}`]) })}</section>
+        ${verloop(lijst, { van: `${alle[0]}-01`, tot: `${+J.at(-1).j + 1}-01-01`, hoogte: 230, label: `Saldo van ${lang(lijst[0].datum)} tot ${lang(l.datum)}, nu ${eur(l.saldo)}`, as: jaren.filter((j) => `${j}-01` >= alle[0]).map((j) => [`${j}-01-01`, `jan ${j}`]) })}</section>
       <div class="held-zij">
         ${kpi('Gespaard', K.in, eur(gestort), `${nu.filter(isIn).length} stortingen ${sinds}`)}
         ${kpi('Opgenomen', K.uit, eur(uit), `${nu.filter(isUit).length} opnames ${sinds}`)}
@@ -129,7 +147,7 @@ function spaarweg() {
       <span class="r">Ingelegd<b>${plus(x.in, 0)}</b></span><span class="r">Opgenomen<b>${eur(x.uit, 0)}</b></span><span class="r">Eindsaldo<b>${eur(x.eind, 0)}</b></span></button>`).join('')}</div>
     <section class="kaart"><div class="kaart-kop"><h2>Jaaroverzicht ${y.j}</h2></div>
       <div class="stappen5">${[['Beginsaldo', eur(y.begin), K.saldo], ['Ingelegd', plus(y.in), K.in], ['Opgenomen', eur(y.uit), K.uit], ['Rente netto', plus(y.rente), K.rente], ['Eindsaldo', eur(y.eind), K.saldo]].map(([n, v, k]) => `<div><span class="tl">${stip(k)}${n}</span><b>${v}</b></div>`).join('')}</div>
-      <div class="twee"><div><h3>Saldo doorheen het jaar</h3>${trap(y.r, { van: `${y.j}-01-01`, tot: jaarGrens, begin: y.begin, eind: lopend ? null : `${y.j}-12-31`, hoogte: 190, label: `Saldo in ${y.j}: van ${eur(y.begin)} naar ${eur(y.eind)}`, as: jaarMaanden.map((ym, i) => [`${ym}-15`, MND[i]]) })}</div>
+      <div class="twee"><div><h3>Saldo doorheen het jaar</h3>${verloop(y.r, { van: `${y.j}-01-01`, tot: jaarGrens, begin: y.begin, eind: lopend ? null : `${y.j}-12-31`, hoogte: 190, label: `Saldo in ${y.j}: van ${eur(y.begin)} naar ${eur(y.eind)}`, as: jaarMaanden.map((ym, i) => [`${ym}-15`, MND[i]]) })}</div>
         <div><h3>Gestort en opgenomen per maand</h3>${opEnNeer(jaarMaanden.map((ym, i) => { const r = y.r.filter((x) => x.datum.startsWith(ym)); return { label: MND[i], kop: maandKort(ym), in: som(r, isIn), uit: som(r, isUit), rente: som(r, isRente) }; }))}</div></div>
       <details><summary><span>Verrichtingen van ${y.j}</span><b>${y.r.length}</b></summary><div class="scroll"><table class="tabel"><thead><tr><th>Datum</th><th>Soort</th><th>Bedrag</th><th>Saldo</th></tr></thead>
         <tbody>${[...y.r].reverse().map((x) => `<tr><th>${x.datum.split('-').reverse().join('/')}</th><td>${esc(x.soort)}</td><td>${plus(x.bedrag)}</td><td>${eur(x.saldo)}</td></tr>`).join('')}</tbody></table></div></details></section>
