@@ -53,7 +53,7 @@ code { background: var(--rand); padding: 1px 5px; border-radius: 4px; }
 .grafiek { width: 100%; height: auto; display: block; overflow: visible; }
 .grafiek .as { fill: var(--mute); font-size: 10px; text-anchor: middle; font-family: Inter, sans-serif; }
 .grafiek .kolom { fill: transparent; cursor: pointer; }
-.grafiek .kolom.actief { fill: rgba(255, 255, 255, .07); }
+.grafiek .kolom.actief { fill: var(--oplicht); }
 .heatmap { display: flex; flex-direction: column; gap: 2px; }
 .hm-rij { display: flex; align-items: center; gap: 6px; }
 .hm-rij > span { width: 44px; flex: none; font-size: 10px; color: var(--mute); text-align: right; }

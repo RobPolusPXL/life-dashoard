@@ -10,6 +10,8 @@ function toonTip(e) {
   if (actief !== el) actief?.classList.remove('actief');
   actief = el;
   if (!el) { tip.hidden = true; return; }
+  // Kolommen in een SVG-grafiek: altijd 8 pixels afgerond, hoe de grafiek ook uitgerekt is.
+  if (el.matches('rect.kolom')) { const m = el.getScreenCTM(); el.setAttribute('rx', 8 / m.a); el.setAttribute('ry', 8 / m.d); }
   el.classList.add('actief');
   tip.textContent = el.dataset.tip;
   tip.hidden = false;
