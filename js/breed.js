@@ -10,7 +10,7 @@ const OMHULSEL = '.held, .raster, .raster > .stapel, .indeling, .indeling .rij, 
 const JAAR = [1.5, 'Dit jaar en vroeger', '+maand', ['+jaren', '+jaar']];
 const DAG = [1.15, 'Doorheen de dag', '+uur', '+dagprofiel'];
 const INDELING = {
-  '#/verbruik': [[1.15, 'Laatste dagen', '+.tegels', '+week'], [0.8, 'Dit jaar', '+ringen'], [1.15, 'Kosten', '+kosten12', '+prognose', '+contractstatus']],
+  '#/verbruik': [[1.15, 'Laatste dagen', '.tegels', '+week'], [0.8, 'Dit jaar', '+ringen'], [1.15, 'Kosten', '+kosten12', 'prognose', 'contractstatus']],
   '#/verbruik/stroom': [JAAR, DAG, [1, 'Pieken en vaste verbruikers', '+piek', 'drukste', 'sluip', 'dagnacht']],
   '#/verbruik/gas': [JAAR, DAG, [1, 'Buiten', '+temp']],
   '#/verbruik/water': [JAAR, DAG, [1, 'Lek, personen en kosten', 'lek', 'persoon', '+wkost']],
@@ -116,7 +116,7 @@ function vul(vol) {
   const los = vol.classList.contains('losse');
   const volgt = VOLGERS.includes(location.hash) ? volgStroom(vol, hoog) : 0;
   if (!volgt) for (const k of vol.querySelectorAll('.vast')) { k.classList.remove('vast'); k.style.flexBasis = ''; }
-  let z = volgt || (vol.classList.contains('thuis') ? 1.9 : /^#\/(loon|sparen|uitgaven|sport)/.test(location.hash) ? stroomMaat(hoog).z : 1.4);
+  let z = volgt || (vol.classList.contains('thuis') || /^#\/(loon|sparen|uitgaven|sport)/.test(location.hash) ? stroomMaat(hoog).z : 1.4);
   const min = 0.85;
   while (!volgt && z > min && !pasTe(vol, z, hoog)) z = Math.round((z - 0.05) * 100) / 100;
   if (!pasTe(vol, z, hoog) || los) { vol.style.height = ''; vol.style.minHeight = los ? '' : `${hoog / z}px`; } // dan liever scrollen dan onleesbaar klein

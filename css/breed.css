@@ -47,12 +47,19 @@
   .bovenrij > .let-op .conclusies { display: flex; flex-wrap: wrap; gap: 4px 22px; }
   .bovenrij > .let-op .conclusies li { background: none; border: 0; padding: 2px 0 2px 16px; font-size: 12px; }
   .bovenrij > .let-op .conclusies li::before { left: 0; top: 8px; }
-  /* Thuis: weinig gegevens, dus groter getekend in plaats van uitgerekt */
+  /* Thuis: weinig gegevens. Compacte tegels, grote dunne cirkels en staafjes waar plaats over is. */
   .vol.thuis .ringen { grid-template-columns: minmax(0, 1fr); }
-  .vol.thuis .kaart { justify-content: space-between; }
-  .vol.thuis .tegel { justify-content: center; gap: 8px; }
-  .vol.thuis .tw { font-size: 30px; }
-  .vol.thuis .week-rij { flex: 1; } .vol.thuis .week-kol { justify-content: center; }
+  .vol.thuis .ring { zoom: 2; } .vol.thuis :is(.ring-bg, .ring-fg) { stroke-width: 6; } .vol.thuis .ring-tekst b { font-size: 20px; } .vol.thuis .ring-tekst span { font-size: 9px; } .vol.thuis .ring-sub { font-size: 13px; }
+  .vol.thuis .kaart { gap: 14px; }
+  .vol.thuis .week-rij { flex: 1; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .vol.thuis .week-kol { display: grid; grid-template-columns: 116px minmax(0, 1fr); grid-template-rows: 1fr repeat(4, auto) 1fr; gap: 2px 18px; padding: 10px 16px; align-items: center; }
+  .vol.thuis .week-kol > :nth-child(1) { grid-row: 2; } .vol.thuis .week-kol > :nth-child(2) { grid-row: 3; } .vol.thuis .week-kol > :nth-child(3) { grid-row: 4; } .vol.thuis .week-kol > :nth-child(4) { grid-row: 5; }
+  .vol.thuis .staafjes { display: flex; gap: 2px; min-height: 64px; align-self: stretch; } .vol.thuis .week-kol .staafjes { grid-column: 2; grid-row: 1 / -1; }
+  .vol.thuis [data-id="kosten12"] .staafjes { flex: 1; min-height: 110px; margin-top: 6px; }
+  .staafjes > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-top: 6px; border-radius: 8px; } .staafjes > div:hover { background: var(--oplicht); }
+  .staafjes p { flex: 1; margin: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; min-height: 0; } .staafjes i { width: min(26px, 56%); border-radius: 4px; min-height: 2px; }
+  .staafjes i + i { border-radius: 0 0 4px 4px; } .staafjes i:not(:only-child):first-child { border-radius: 4px 4px 0 0; }
+  .staafjes span { font-size: 10px; color: var(--mute); text-align: center; line-height: 1.5; }
 
   /* Stroom (sjabloon), Gas en Water, kaart "tegen vorige jaren": dunnere cirkel en kleinere letters */
   .vol:has([data-id="sluip"], [data-id="temp"], [data-id="wkost"]) [data-id="jaren"] :is(.ring-bg, .ring-fg) { stroke-width: 5; }

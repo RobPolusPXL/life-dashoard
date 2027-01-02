@@ -147,7 +147,7 @@ function overzicht() {
 
   ${k ? `<a class="kaart" data-id="kosten12" href="#/verbruik/kosten">
     <div class="kaart-kop"><h2>Kosten, laatste ${l12.length} maanden</h2><span>${maandLang(l12[0].maand)} – ${maandLang(l12.at(-1).maand)}</span></div>
-    <div class="groot">${eur(k.stroom + k.gas)}</div>${splitBalk(k.split)}
+    <div class="groot">${eur(k.stroom + k.gas)}</div>${splitBalk(k.split)}${maandStaven(l12)}
   </a>` : ''}
 
   ${p ? prognoseKaart(p, true) : ''}`;
@@ -209,6 +209,16 @@ function herinneringKaart() {
 }
 
 // De laatste 7 dagen tegen de 7 dagen daarvoor, naast elkaar.
+// Alleen zichtbaar op een breed scherm: de zeven dagen van de week, en de kosten per maand.
+function weekStaven(e, w) {
+  const d = Array.from({ length: 7 }, (_, i) => new Date(Date.parse(`${w.van}T00:00:00Z`) + i * 864e5).toISOString().slice(0, 10));
+  const v = d.map((x) => e.waarde(state.data.dagen[x]) ?? 0), max = Math.max(...v) || 1;
+  return `<div class="staafjes">${d.map((x, i) => `<div data-tip="${datumKort(x)}: ${e.eenheid === 'kWh' ? f1(v[i]) : e.fmt(v[i])} ${e.eenheid}"><p><i style="height:${Math.max(2, v[i] / max * 100).toFixed(1)}%;background:${e.kleur}"></i></p><span>${DAG[new Date(`${x}T00:00:00Z`).getUTCDay()].slice(0, 2)}</span></div>`).join('')}</div>`;
+}
+function maandStaven(l12) {
+  const max = Math.max(...l12.map((m) => m.stroom.totaal + m.gas.totaal)) || 1;
+  return `<div class="staafjes">${l12.map((m) => `<div data-tip="${maandLang(m.maand)}\nStroom: ${eur(m.stroom.totaal)}\nGas: ${eur(m.gas.totaal)}\nSamen: ${eur(m.stroom.totaal + m.gas.totaal)}"><p><i style="height:${(m.gas.totaal / max * 100).toFixed(1)}%;background:${KLEUR.gas}"></i><i style="height:${(m.stroom.totaal / max * 100).toFixed(1)}%;background:${KLEUR.stroom}"></i></p><span>${MND[+m.maand.slice(5, 7) - 1].slice(0, 3)}</span></div>`).join('')}</div>`;
+}
 function weekKaart() {
   let periode = '';
   const kol = ['stroom', 'gas', 'water'].map((soort) => {
@@ -219,7 +229,7 @@ function weekKaart() {
     return `<div class="week-kol"><span class="wk-naam"><i style="background:${e.kleur}"></i>${e.naam}</span>
       <b>${e.fmt(w.nu)}<small> ${e.eenheid}</small></b>
       ${delta(w.pct)}
-      <span class="wk-vorig">vorige: ${e.fmt(w.vorig)}</span></div>`;
+      <span class="wk-vorig">vorige: ${e.fmt(w.vorig)}</span>${weekStaven(e, w)}</div>`;
   }).filter(Boolean);
   if (!kol.length) return '';
   return `<section class="kaart" data-id="week"><div class="kaart-kop"><h2>Week tegen week</h2><span>${periode}</span></div>
