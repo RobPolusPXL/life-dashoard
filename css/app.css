@@ -17,7 +17,7 @@
 html { background: var(--bg); }
 body { transition: --thema .6s ease; }
 body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(max(60vw, 560px) 62vh at 30% -8%, color-mix(in srgb, var(--thema) 20%, transparent), transparent 72%), radial-gradient(max(52vw, 420px) 60vh at 102% 64%, color-mix(in srgb, var(--thema) 13%, transparent), transparent 72%), radial-gradient(max(46vw, 420px) 50vh at 8% 108%, color-mix(in srgb, var(--thema) 10%, transparent), transparent 72%); }
+  background: radial-gradient(max(60vw, 560px) 62vh at 30% -8%, color-mix(in srgb, var(--thema) 30%, transparent), transparent 72%), radial-gradient(max(52vw, 420px) 60vh at 102% 64%, color-mix(in srgb, var(--thema) 21%, transparent), transparent 72%), radial-gradient(max(46vw, 420px) 50vh at 8% 108%, color-mix(in srgb, var(--thema) 16%, transparent), transparent 72%); }
 @media (prefers-reduced-motion: reduce) { body { transition: none; } }
 html, body { margin: 0; color: var(--tekst); font-family: Inter, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
 

@@ -1,5 +1,5 @@
 // App-bestanden cachen zodat de app snel opent en offline start. Data komt uit Firestore (eigen offline cache).
-const VOOR = 'dashboard-', CACHE = `${VOOR}v27`;
+const VOOR = 'dashboard-', CACHE = `${VOOR}v28`;
 const BESTANDEN = ['./', 'index.html', 'manifest.webmanifest', 'firebase-config.js', 'icons/icon.svg', 'fonts/vlaggen.woff2',
   ...['app', 'vlaggen', 'basis', 'verbruik', 'sparen', 'uitgaven', 'sport'].map((f) => `css/${f}.css`),
   ...['app', 'kern', 'tip', 'overzicht', 'gegevens', 'ui', 'charts'].map((f) => `js/${f}.js`),

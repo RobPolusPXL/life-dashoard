@@ -109,6 +109,8 @@ function render() {
   if (/^\d/.test(m[1] ?? '')) toonActiviteit(m[1]); else {
     state.terug = location.hash;
     $view.innerHTML = !m[1] || !state.lijst.length ? overzicht() : m[1] === 'records' ? records(state) : lijstScherm(state, perBladLijst());
+    // Records: de gloed achter de pagina volgt de kleur van het gekozen record
+    const kleur = m[1] === 'records' && $view.querySelector('.rec.top')?.style.getPropertyValue('--tint'); if (kleur) document.body.style.setProperty('--thema', kleur);
     // Smal scherm: het gekozen jaar en de gekozen sport in beeld schuiven
     $view.querySelectorAll('.jaren').forEach((r) => { const k = r.querySelector('.aan'); if (k) r.scrollLeft = k.offsetLeft - r.offsetLeft - (r.clientWidth - k.offsetWidth) / 2; });
   }
