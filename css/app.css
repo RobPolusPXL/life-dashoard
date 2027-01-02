@@ -3,6 +3,9 @@
   --bg: #0E1116; --kaart: #161A21; --rand: #232833; --tekst: #E8EAED; --zacht: #C3C9D1; --mute: #9AA3AE; --lijn: #232833;
   --accent: #338ced; --stroom: #F5C542; --gas: #FF8A4C; --ok: #5BD68A; --slecht: #F2A65A;
   --glasrand: #232833;
+  /* Kaarten en tegels: licht glas, met een lichtrand bovenaan */
+  --glas: linear-gradient(165deg, rgba(176,200,255,.095), rgba(176,200,255,.04) 45%, rgba(176,200,255,.055)) var(--bg); --glaslijn: rgba(190,210,255,.13); --glans: inset 0 1px 0 rgba(210,225,255,.09), 0 8px 24px rgba(0,0,0,.18);
+  --oplicht: rgba(255,255,255,.06);
   color-scheme: dark;
 }
 * { box-sizing: border-box; }

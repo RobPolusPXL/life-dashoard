@@ -10,7 +10,7 @@
 
 .act-detail { display: flex; flex-direction: column; gap: 16px; }
 .cijfers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.cijfers div { background: var(--kaart); border: 1px solid var(--rand); border-radius: 16px; padding: 10px 14px; min-width: 0; }
+.cijfers div { background: var(--glas); border: 1px solid var(--glaslijn); box-shadow: var(--glans); border-radius: 16px; padding: 10px 14px; min-width: 0; }
 .cijfers span { display: block; font-size: 12px; color: var(--mute); }
 .cijfers b { font: 600 21px 'Space Grotesk', Inter, sans-serif; white-space: nowrap; }
 .cijfers small { font: 500 12px Inter, sans-serif; color: var(--mute); margin-left: 4px; }
@@ -33,8 +33,8 @@
 .grafiekje b { font: 600 18px 'Space Grotesk', Inter, sans-serif; color: var(--tekst); white-space: nowrap; } .grafiekje small { font: 500 11px Inter, sans-serif; color: var(--mute); margin-left: 3px; }
 .grafiekje svg { width: 100%; height: 100%; display: block; }
 .verloop .as { display: flex; justify-content: space-between; margin-left: 102px; font-size: 11px; color: var(--mute); }
-.rondes .lijstje { overflow: auto; max-height: 420px; } .rondes .tabel thead th { position: sticky; top: 0; background: var(--kaart); }
-.rondes tbody tr { cursor: pointer; } .rondes tbody tr:is(:hover, .aan) { background: #20252E; }
+.rondes .lijstje { overflow: auto; max-height: 420px; margin: 0 -10px; padding: 0 10px; } .rondes .tabel thead th { position: sticky; top: 0; z-index: 1; background: #191D26; }
+.rondes tbody tr { cursor: pointer; }
 .beste { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 12px; } .beste span { display: block; font-size: 11.5px; color: var(--mute); } .beste b { font: 600 16px 'Space Grotesk', Inter, sans-serif; }
 @media (max-width: 699px) { #m-sport .act :is(th, td):nth-child(n+5) { display: none; } }
 @media (min-width: 700px) { .cijfers { grid-template-columns: repeat(4, minmax(0, 1fr)); } .zones:has(.kaart + .kaart) { grid-template-columns: repeat(2, minmax(0, 1fr)); } #route { height: 400px; } }
@@ -44,9 +44,9 @@
 }
 
 /* Records */
-.rectegels .tegel { font: inherit; text-align: left; cursor: pointer; color: inherit; } .rectegels .tegel.aan { border-color: var(--k); background: color-mix(in srgb, var(--k) 10%, var(--kaart)); } .rectegels .tegel:hover { background: #20252E; }
+.rectegels .tegel { font: inherit; text-align: left; cursor: pointer; color: inherit; } .rectegels .tegel.aan { border-color: var(--k); background: color-mix(in srgb, var(--k) 10%, var(--kaart)); } .rectegels .tegel:hover { border-color: #3A414D; } .rectegels .tegel.aan:hover { border-color: var(--k); }
 #m-sport .rec :is(th, td):nth-child(3) { text-align: left; } #m-sport .rec td:nth-child(3) { width: 50%; max-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#m-sport .rec a { color: inherit; text-decoration: none; } #m-sport .rec b { font-weight: 600; white-space: nowrap; } #m-sport .rec tr[data-href] { cursor: pointer; } #m-sport .rec tr[data-href]:hover { background: #20252E; }
+#m-sport .rec a { color: inherit; text-decoration: none; } #m-sport .rec b { font-weight: 600; white-space: nowrap; } #m-sport .rec tr[data-href] { cursor: pointer; }
 #m-sport .rec small { display: block; color: var(--mute); font-size: 11.5px; } #m-sport .rec small.smal { display: none; } #m-sport .rec :is(th, td) { white-space: nowrap; }
 #m-sport .mini { font: inherit; font-size: 11.5px; color: var(--mute); background: none; border: 1px solid var(--rand); border-radius: 8px; padding: 3px 8px; cursor: pointer; white-space: nowrap; } #m-sport .mini:is(:hover, .aan) { color: var(--tekst); border-color: var(--zacht); }
 #m-sport .link { font: inherit; color: #6bb2f7; background: none; border: 0; padding: 0; cursor: pointer; }
@@ -67,7 +67,7 @@
 .resultaat { display: flex; flex-direction: column; gap: 10px; }
 .telling { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; font-size: 13px; color: var(--zacht); } .telling b { color: var(--tekst); margin-right: -9px; } .telling span { color: var(--mute); }
 #m-sport .alle thead button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; white-space: nowrap; } #m-sport .alle thead button:is(:hover, .aan) { color: var(--tekst); }
-#m-sport .alle tr[data-href] { cursor: pointer; } #m-sport .alle tr[data-href]:hover { background: #20252E; } #m-sport .alle :is(th, td) { white-space: nowrap; }
+#m-sport .alle tr[data-href] { cursor: pointer; } #m-sport .alle :is(th, td) { white-space: nowrap; }
 #m-sport .alle :is(th, td):nth-child(3) { text-align: left; } #m-sport .alle td:nth-child(2) { width: 40%; } .wkdag { display: inline-block; width: 24px; color: var(--mute); font-style: normal; } .velden .meer { display: none; }
 @media (max-width: 699px) { #m-sport .alle :is(th, td):is(:nth-child(3), :nth-child(n+6)) { display: none; } #m-sport .alle :is(th, td):nth-child(5) { display: table-cell; } .wkdag { display: none; } .velden .meer { display: block; grid-column: auto; } .velden .meer + .knop { grid-column: auto; } .velden:not(.open-meer) label:has([data-f=jaar], [data-f=maand], [data-f=dag], [data-f=groep], [data-f=kmvan], [data-f=kmtot]) { display: none; } }
 @media (min-width: 700px) { .velden { grid-template-columns: repeat(4, minmax(0, 1fr)); } .velden :is(input, select) { font-size: 13.5px; } .velden .lang { grid-column: span 2; } .velden .knop { grid-column: auto; } }

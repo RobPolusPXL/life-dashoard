@@ -16,13 +16,13 @@ code { background: var(--rand); padding: 1px 5px; border-radius: 4px; }
 .terug svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .tegels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .tegels.vier { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.tegel { background: var(--kaart); border: 1px solid var(--rand); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.tegel { background: var(--glas); border: 1px solid var(--glaslijn); box-shadow: var(--glans); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
 .tl { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--mute); }
 .tl i, .legende i, .splitlegende i { width: 8px; height: 8px; border-radius: 3px; display: inline-block; flex: none; }
 .tw { font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .td { font-size: 11px; color: var(--mute); margin-top: -4px; }
 .tw small, .groot small { font-size: 13px; color: var(--mute); font-weight: 500; margin-left: 4px; }
-.kaart { background: var(--kaart); border: 1px solid var(--rand); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.kaart { background: var(--glas); border: 1px solid var(--glaslijn); box-shadow: var(--glans); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .kaart-kop { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .kaart-kop > span { font-size: 12px; color: var(--mute); }
 .groot { font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 600; font-variant-numeric: tabular-nums; }
