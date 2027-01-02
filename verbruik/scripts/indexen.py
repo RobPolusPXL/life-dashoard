@@ -70,7 +70,9 @@ def main():
     data = huidige()
     nieuw, bronnen = 0, []
     jaar = datetime.date.today().year
-    for j1 in (jaar - 1, jaar):
+    # Een blad bevat twee jaren (2025-2026). Ook dat van vorig jaar bekijken: december verschijnt pas in januari,
+    # en het nieuwe blad bestaat dan soms nog niet.
+    for j1 in (jaar - 2, jaar - 1, jaar):
         for soort, (naam, _, _) in SOORTEN.items():
             url = BASIS.format(j1=j1, j2=j1 + 1, soort=soort)
             try:
