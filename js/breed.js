@@ -1,7 +1,8 @@
-// PROEF, enkel actief met ?proef in het adres: Verbruik op een 34-inch scherm.
+// Indeling voor een 34-inch scherm. Op laptop en gsm verandert hier niets aan.
 // Elk scherm is verdeeld in onderwerpen met een titel, van links (belangrijkst) naar rechts (details).
 // Alles wat bij een onderwerp hoort, staat in dat vak. Het geheel past in het venster, zonder scrollen.
-const BREED = matchMedia('(min-width: 1900px) and (min-aspect-ratio: 19/10)');
+// Dezelfde grens staat in css/breed.css. Een laptop van 1920 breed valt er bewust buiten.
+export const BREED = matchMedia('(min-width: 2200px) and (min-aspect-ratio: 19/10)');
 const KOP = '.kop, .chips, .kop-getal, .jaren';
 const OMHULSEL = '.held, .raster, .raster > .stapel, .indeling, .indeling .rij, .indeling .stapel';
 
@@ -84,7 +85,7 @@ function pasTe(vol, z, hoog) {
 const VOLGERS = ['#/verbruik/gas', '#/verbruik/water'];
 // Stroom is het sjabloon: Gas en Water nemen vergroting en kaarthoogtes van Stroom over, zodat niets verspringt.
 const GEDEELD = ['maand', 'jaren', 'jaar', 'uur', 'dagprofiel'];
-const sleutel = () => `proef-stroom-${innerWidth}x${innerHeight}`;
+const sleutel = () => `breed-stroom-${innerWidth}x${innerHeight}`;
 function bewaarMaat(vol, z) {
   const maat = { z };
   for (const id of GEDEELD) { const k = vol.querySelector(`[data-id="${id}"]`); if (k) maat[id] = k.getBoundingClientRect().height / z; }
@@ -164,8 +165,6 @@ function schik(el) {
 
 // Elk onderdeel tekent zijn scherm zelf; zodra dat gebeurt, worden de kaarten hier geschikt (vóór ze zichtbaar zijn).
 export function schikIn(onderdelen) {
-  document.documentElement.classList.add('proef');
-  document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('./scherm.css', import.meta.url).href, onload: () => dispatchEvent(new Event('resize')) }));
   for (const el of onderdelen) {
     new MutationObserver(() => schik(el)).observe(el, { childList: true, attributes: true, attributeFilter: ['hidden'] });
     schik(el);

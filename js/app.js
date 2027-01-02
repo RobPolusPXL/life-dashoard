@@ -2,6 +2,7 @@
 // Een onderdeel exporteert: gebruiker(u), toon(), samenvatting().
 import { init, login, DEMO } from './kern.js';
 import { verbergTip } from './tip.js';
+import { schikIn } from './breed.js';
 import * as overzicht from './overzicht.js';
 import * as gegevens from './gegevens.js';
 import * as verbruik from '../verbruik/js/app.js';
@@ -90,13 +91,7 @@ init((u) => {
 }).catch((err) => { fout = err.message; teken(); });
 teken();
 
-// Proefindeling voor 34 inch: alleen met ?proef in het adres. Zonder verandert er niets.
-if (new URLSearchParams(location.search).has('proef')) import('../proef/scherm.js').then((m) => m.schikIn([document.getElementById('m-verbruik'), document.getElementById('m-loon'), document.getElementById('m-sparen'), document.getElementById('m-uitgaven'), document.getElementById('m-sport')]));
-
-if ('serviceWorker' in navigator && !DEMO) {
-  // Nieuwe versie geïnstalleerd: één keer herladen zodat je meteen de nieuwste app ziet.
-  const had = !!navigator.serviceWorker.controller;
-  let herladen = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !herladen) { herladen = true; location.reload(); } });
-  navigator.serviceWorker.register('sw.js').then((r) => r.update()).catch(() => {});
-}
+// Op een breed scherm krijgen deze onderdelen een eigen indeling (js/breed.js).
+schikIn(['m-verbruik', 'm-loon', 'm-sparen', 'm-uitgaven', 'm-sport'].map((id) => document.getElementById(id)));
+// Oude links met ?proef blijven werken.
+if (new URLSearchParams(location.search).has('proef')) history.replaceState(null, '', location.pathname + location.search.replace(/([?&])proef(=[^&]*)?(&|$)/, (_, a, b, c) => (c ? a : '')) + location.hash);

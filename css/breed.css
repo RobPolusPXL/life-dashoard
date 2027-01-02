@@ -1,5 +1,5 @@
-/* PROEF, enkel met ?proef: zie scherm.js */
-@media (min-width: 1900px) and (min-aspect-ratio: 19/10) {
+/* Indeling voor een 34-inch scherm: zie js/breed.js */
+@media (min-width: 2200px) and (min-aspect-ratio: 19/10) {
   main:has(:is(#m-verbruik, #m-loon, #m-sparen, #m-uitgaven, #m-sport):not([hidden]) > .vol) { max-width: none; margin: 0; padding: 24px 24px 24px 290px; box-sizing: border-box; }
   #m-verbruik, #m-loon:has(> .vol), #m-sparen:has(> .vol), #m-uitgaven:has(> .vol), #m-sport:has(> .vol) { gap: 18px; }
   .bovenrij { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 36px; }

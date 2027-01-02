@@ -1,4 +1,5 @@
 // Uitgaven: abonnementen en uitgaven per categorie, uit de afschriften van de kredietkaart.
+import { BREED } from '../../js/breed.js';
 import * as store from './store.js';
 import { leesAfschrift, voegSamen, verwerk, CAT, catVan } from './lezen.js';
 import { leesItems } from '../../loon/js/loonfiche.js';
@@ -16,8 +17,8 @@ const eur = (v) => `€ ${nf(2).format(v)}`, eur0 = (v) => `€ ${nf(0).format(v
 const lang = (d) => `${+d.slice(8)} ${MND_VOL[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`, kort = (d) => `${+d.slice(8)} ${MND[+d.slice(5, 7) - 1]}`;
 const som = (l, f = (x) => x.netto) => l.reduce((a, x) => a + f(x), 0);
 const RITME = { maand: 'per maand', kwartaal: 'per kwartaal', halfjaar: 'per half jaar', jaar: 'per jaar' };
-// Op 34 inch (proef) staat de lijst in een eigen kolom en is er plaats voor meer rijen.
-const breed = matchMedia('(min-width:1900px) and (min-aspect-ratio:19/10)'), perBlad = () => (breed.matches && new URLSearchParams(location.search).has('proef') ? 22 : 10);
+// Op 34 inch staat de lijst in een eigen kolom en is er plaats voor meer rijen.
+const perBlad = () => (BREED.matches ? 22 : 10);
 
 function scherm() {
   if (!state.lijst.length) return '<section class="leeg"><h2>Nog geen uitgaven</h2><p>Lees het afschrift van je KBC-Kredietkaart (PDF) in om je abonnementen en uitgaven te zien.</p><a class="knop primair" href="#/gegevens">Afschrift inlezen</a></section>';

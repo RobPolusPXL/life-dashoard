@@ -1,4 +1,5 @@
 // Sport: overzicht van alle activiteiten, en één activiteit in detail.
+import { BREED } from '../../js/breed.js';
 import * as store from './store.js';
 import { gewijzigd } from '../../js/kern.js';
 import { kaart, raster, tegels } from '../../js/ui.js';
@@ -11,7 +12,7 @@ import { esc, nf, duur, GROEP, groepVan, datum, herstel } from './basis.js';
 
 const $view = document.getElementById('m-sport');
 const state = { user: null, garmin: [], extra: [], extraRecords: {}, alle: [], weg: [], toonWeg: false, lijst: null, gewicht: {}, status: null, fout: null, jaar: null, groep: '', maat: 'km', blad: 0, details: new Map(), records: {}, strava: {}, namen: {}, hand: {}, uit: {}, melding: '', import: null, rec: { groep: '', jaar: '', maat: 'km' }, f: { ...LEEG }, terug: '#/sport' };
-const perBladLijst = () => (matchMedia('(min-width:1900px) and (min-aspect-ratio:19/10)').matches && new URLSearchParams(location.search).has('proef') ? 24 : 25);
+const perBladLijst = () => (BREED.matches ? 24 : 25);
 // Volgorde: wat je zelf aanpaste, dan Strava, dan Garmin (a.g)
 const geefNamen = () => { for (const a of state.alle) { a.g ??= a.n ?? ''; a.n = state.hand[a.id] ?? state.strava[a.id] ?? state.namen[a.id] ?? (a.g || undefined); } };
 // Verwijderde activiteiten blijven in Firebase staan, maar tellen nergens mee. Zo komen ze 's nachts niet terug en kun je ze terugzetten.
